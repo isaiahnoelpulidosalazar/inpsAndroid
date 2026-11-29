@@ -363,6 +363,34 @@ public class UiWidgetsTest {
   }
 
   @Test
+  public void testSimpleListXmlAttributesDoNotCollideIdsDuringHierarchyStateRestore()
+      throws Exception {
+    android.content.res.XmlResourceParser parser =
+        darkPrimaryContext.getResources().getLayout(R.layout.inps_simple_list_item);
+    try {
+      int eventType = parser.getEventType();
+      while (eventType != org.xmlpull.v1.XmlPullParser.START_TAG
+          && eventType != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {
+        eventType = parser.next();
+      }
+      android.util.AttributeSet attrs = android.util.Xml.asAttributeSet(parser);
+      SimpleList twoArg = new SimpleList(darkPrimaryContext, attrs);
+      assertEquals(R.id.inps_simple_list_item_text, twoArg.getId());
+      assertEquals(View.NO_ID, twoArg.getRecyclerView().getId());
+
+      android.util.SparseArray<Parcelable> state = new android.util.SparseArray<>();
+      twoArg.saveHierarchyState(state);
+      twoArg.restoreHierarchyState(state);
+
+      SimpleList threeArg = new SimpleList(darkPrimaryContext, attrs, 0);
+      assertEquals(R.id.inps_simple_list_item_text, threeArg.getId());
+      assertEquals(View.NO_ID, threeArg.getRecyclerView().getId());
+    } finally {
+      parser.close();
+    }
+  }
+
+  @Test
   public void testRoundedBottomSheetContentActionsDragHandleAndCancelable() {
     FrameLayout previousParent = new FrameLayout(darkPrimaryContext);
     TextView customContent = new TextView(darkPrimaryContext);

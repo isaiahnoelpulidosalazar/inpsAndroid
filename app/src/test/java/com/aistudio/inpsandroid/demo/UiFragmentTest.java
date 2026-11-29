@@ -167,6 +167,17 @@ public class UiFragmentTest {
       fragment.requireView().findViewById(R.id.btn_reset_notes).performClick();
       Shadows.shadowOf(Looper.getMainLooper()).idle();
       assertEquals(3, simpleList.getItems().size());
+
+      // Activity/fragment recreation must restore view hierarchy state cleanly (no SimpleList ID
+      // clash)
+      controller.recreate();
+      Shadows.shadowOf(Looper.getMainLooper()).idle();
+      UiFragment recreated =
+          (UiFragment) controller.get().getSupportFragmentManager().findFragmentByTag("ui");
+      assertNotNull(recreated);
+      SimpleList recreatedList = recreated.requireView().findViewById(R.id.simple_list);
+      assertNotNull(recreatedList);
+      assertEquals(3, recreatedList.getItems().size());
     }
   }
 }

@@ -97,7 +97,7 @@ public class SimpleList extends FrameLayout {
    */
   public SimpleList(@NonNull Context context, @Nullable AttributeSet attrs) {
     super(context, attrs);
-    recyclerView = new RecyclerView(context, attrs);
+    recyclerView = new RecyclerView(context);
     adapter = new ItemAdapter();
     init(context, attrs, 0);
   }
@@ -111,7 +111,7 @@ public class SimpleList extends FrameLayout {
    */
   public SimpleList(@NonNull Context context, @Nullable AttributeSet attrs, int defStyle) {
     super(context, attrs, defStyle);
-    recyclerView = new RecyclerView(context, attrs, defStyle);
+    recyclerView = new RecyclerView(context);
     adapter = new ItemAdapter();
     init(context, attrs, defStyle);
   }
