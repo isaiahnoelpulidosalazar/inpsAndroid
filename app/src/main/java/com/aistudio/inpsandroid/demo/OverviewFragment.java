@@ -7,9 +7,12 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import com.aistudio.inpsandroid.demo.databinding.FragmentOverviewBinding;
 
 /** Architecture overview tab with quick-jump buttons to the interactive section tabs. */
 public class OverviewFragment extends Fragment {
+
+  private FragmentOverviewBinding binding;
 
   @Nullable
   @Override
@@ -17,23 +20,34 @@ public class OverviewFragment extends Fragment {
       @NonNull LayoutInflater inflater,
       @Nullable ViewGroup container,
       @Nullable Bundle savedInstanceState) {
-    return inflater.inflate(R.layout.fragment_overview, container, false);
+    binding = FragmentOverviewBinding.inflate(inflater, container, false);
+    return binding.getRoot();
   }
 
   @Override
   public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-    DemoHost.applyBottomBarPadding(view.findViewById(R.id.overview_scroll));
+    NavigationHost.applyBottomBarPadding(binding.overviewScroll);
 
-    view.findViewById(R.id.btn_jump_core)
-        .setOnClickListener(v -> selectTab(DocsPagerAdapter.TAB_CORE));
-    view.findViewById(R.id.btn_jump_ui).setOnClickListener(v -> selectTab(DocsPagerAdapter.TAB_UI));
-    view.findViewById(R.id.btn_jump_edu)
-        .setOnClickListener(v -> selectTab(DocsPagerAdapter.TAB_EDU));
+    String version = getString(R.string.docs_version);
+    binding.cardOverviewGettingStarted.setDescription(
+        getString(R.string.overview_description_format, version));
+    binding.cardOverviewGettingStarted.setCode(
+        getString(R.string.overview_gradle_snippet_format, version));
+
+    binding.btnJumpCore.setOnClickListener(v -> selectTab(DocsTab.CORE));
+    binding.btnJumpUi.setOnClickListener(v -> selectTab(DocsTab.UI));
+    binding.btnJumpEdu.setOnClickListener(v -> selectTab(DocsTab.EDU));
   }
 
-  private void selectTab(int index) {
-    if (getActivity() instanceof DemoHost) {
-      ((DemoHost) getActivity()).selectTab(index);
+  @Override
+  public void onDestroyView() {
+    binding = null;
+    super.onDestroyView();
+  }
+
+  private void selectTab(@NonNull DocsTab tab) {
+    if (getActivity() instanceof NavigationHost) {
+      ((NavigationHost) getActivity()).selectTab(tab);
     }
   }
 }

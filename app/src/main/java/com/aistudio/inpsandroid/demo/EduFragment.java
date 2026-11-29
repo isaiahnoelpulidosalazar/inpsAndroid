@@ -4,10 +4,10 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import com.aistudio.inpsandroid.demo.databinding.FragmentEduBinding;
 import com.isaiahnoelpulidosalazar.inpsandroid.edu.AreaCalculator;
 import com.isaiahnoelpulidosalazar.inpsandroid.edu.sort.Sort;
 import java.util.Arrays;
@@ -19,10 +19,11 @@ import java.util.Arrays;
 public class EduFragment extends Fragment {
 
   private static final int[] SAMPLE_ARRAY = {42, -7, 19, 3, 25, 0, -12};
+  private static final String STATE_SORT_OUTPUT = "state_sort_output";
+  private static final String STATE_AREA_OUTPUT = "state_area_output";
+  private static final String STATE_SOUND_OUTPUT = "state_sound_output";
 
-  private TextView sortOutput;
-  private TextView areaOutput;
-  private TextView soundOutput;
+  private FragmentEduBinding binding;
 
   @Nullable
   @Override
@@ -30,52 +31,70 @@ public class EduFragment extends Fragment {
       @NonNull LayoutInflater inflater,
       @Nullable ViewGroup container,
       @Nullable Bundle savedInstanceState) {
-    return inflater.inflate(R.layout.fragment_edu, container, false);
+    binding = FragmentEduBinding.inflate(inflater, container, false);
+    return binding.getRoot();
   }
 
   @Override
   public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-    DemoHost.applyBottomBarPadding(view.findViewById(R.id.edu_scroll));
+    NavigationHost.applyBottomBarPadding(binding.eduScroll);
+    restoreOutputState(savedInstanceState);
 
-    sortOutput = view.findViewById(R.id.edu_sort_output);
-    areaOutput = view.findViewById(R.id.edu_area_output);
-    soundOutput = view.findViewById(R.id.edu_sound_output);
+    binding.btnSortCounting.setOnClickListener(
+        v -> showSorted("Sort.countingSort", Sort.countingSort(SAMPLE_ARRAY)));
+    binding.btnSortQuick.setOnClickListener(
+        v -> showSorted("Sort.quicksort", Sort.quicksort(SAMPLE_ARRAY)));
+    binding.btnSortMerge.setOnClickListener(
+        v -> showSorted("Sort.mergeSort", Sort.mergeSort(SAMPLE_ARRAY)));
+    binding.btnSortHeap.setOnClickListener(
+        v -> showSorted("Sort.heapsort", Sort.heapsort(SAMPLE_ARRAY.clone())));
 
-    view.findViewById(R.id.btn_sort_counting)
-        .setOnClickListener(v -> showSorted("Sort.countingSort", Sort.countingSort(SAMPLE_ARRAY)));
+    binding.btnAreaDemo.setOnClickListener(
+        v -> {
+          double circle = AreaCalculator.circleArea(5.0);
+          double triangle = AreaCalculator.triangleArea(8.0, 6.0);
+          double rect = AreaCalculator.rectangleArea(12.0, 4.5);
+          double sphere = AreaCalculator.sphereSurfaceArea(3.0);
+          binding.eduAreaOutput.setText(
+              getString(R.string.edu_area_result_format, circle, triangle, rect, sphere));
+        });
 
-    view.findViewById(R.id.btn_sort_quick)
-        .setOnClickListener(v -> showSorted("Sort.quicksort", Sort.quicksort(SAMPLE_ARRAY)));
+    binding.btnNoteC4.setOnClickListener(v -> playNote(60, getString(R.string.btn_note_c4)));
+    binding.btnNoteE4.setOnClickListener(v -> playNote(64, getString(R.string.btn_note_e4)));
+    binding.btnNoteG4.setOnClickListener(v -> playNote(67, getString(R.string.btn_note_g4)));
+    binding.btnNoteC5.setOnClickListener(v -> playNote(72, getString(R.string.btn_note_c5)));
+  }
 
-    view.findViewById(R.id.btn_sort_merge)
-        .setOnClickListener(v -> showSorted("Sort.mergeSort", Sort.mergeSort(SAMPLE_ARRAY)));
+  @Override
+  public void onSaveInstanceState(@NonNull Bundle outState) {
+    super.onSaveInstanceState(outState);
+    if (binding != null) {
+      outState.putCharSequence(STATE_SORT_OUTPUT, binding.eduSortOutput.getText());
+      outState.putCharSequence(STATE_AREA_OUTPUT, binding.eduAreaOutput.getText());
+      outState.putCharSequence(STATE_SOUND_OUTPUT, binding.eduSoundOutput.getText());
+    }
+  }
 
-    view.findViewById(R.id.btn_sort_heap)
-        .setOnClickListener(v -> showSorted("Sort.heapsort", Sort.heapsort(SAMPLE_ARRAY.clone())));
+  @Override
+  public void onDestroyView() {
+    binding = null;
+    super.onDestroyView();
+  }
 
-    view.findViewById(R.id.btn_area_demo)
-        .setOnClickListener(
-            v -> {
-              double circle = AreaCalculator.circleArea(5.0);
-              double triangle = AreaCalculator.triangleArea(8.0, 6.0);
-              double rect = AreaCalculator.rectangleArea(12.0, 4.5);
-              double sphere = AreaCalculator.sphereSurfaceArea(3.0);
-              areaOutput.setText(
-                  getString(R.string.edu_area_result_format, circle, triangle, rect, sphere));
-            });
-
-    view.findViewById(R.id.btn_note_c4)
-        .setOnClickListener(v -> playNote(60, getString(R.string.btn_note_c4)));
-    view.findViewById(R.id.btn_note_e4)
-        .setOnClickListener(v -> playNote(64, getString(R.string.btn_note_e4)));
-    view.findViewById(R.id.btn_note_g4)
-        .setOnClickListener(v -> playNote(67, getString(R.string.btn_note_g4)));
-    view.findViewById(R.id.btn_note_c5)
-        .setOnClickListener(v -> playNote(72, getString(R.string.btn_note_c5)));
+  private void restoreOutputState(@Nullable Bundle savedInstanceState) {
+    if (savedInstanceState == null) {
+      return;
+    }
+    CharSequence sort = savedInstanceState.getCharSequence(STATE_SORT_OUTPUT);
+    if (sort != null) binding.eduSortOutput.setText(sort);
+    CharSequence area = savedInstanceState.getCharSequence(STATE_AREA_OUTPUT);
+    if (area != null) binding.eduAreaOutput.setText(area);
+    CharSequence sound = savedInstanceState.getCharSequence(STATE_SOUND_OUTPUT);
+    if (sound != null) binding.eduSoundOutput.setText(sound);
   }
 
   private void showSorted(String algorithm, int[] result) {
-    sortOutput.setText(
+    binding.eduSortOutput.setText(
         getString(
             R.string.edu_sort_result_format,
             algorithm,
@@ -84,9 +103,9 @@ public class EduFragment extends Fragment {
   }
 
   private void playNote(int midi, String label) {
-    if (getActivity() instanceof DemoHost) {
-      double hz = ((DemoHost) getActivity()).playMidiNote(midi);
-      soundOutput.setText(getString(R.string.edu_sound_playing_format, label, midi, hz));
+    if (getActivity() instanceof NavigationHost) {
+      double hz = ((NavigationHost) getActivity()).playMidiNote(midi);
+      binding.eduSoundOutput.setText(getString(R.string.edu_sound_playing_format, label, midi, hz));
     }
   }
 }

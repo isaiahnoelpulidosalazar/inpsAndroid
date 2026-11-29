@@ -7,9 +7,15 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import com.aistudio.inpsandroid.demo.databinding.FragmentMigrationBinding;
+import java.util.Arrays;
+import java.util.List;
 
-/** Tab displaying the v1/v2 to v3 migration reference and attribute prefix mapping. */
+/** Tab displaying migration guides driven by a {@link DocSectionAdapter} {@code RecyclerView}. */
 public class MigrationFragment extends Fragment {
+
+  private FragmentMigrationBinding binding;
 
   @Nullable
   @Override
@@ -17,11 +23,55 @@ public class MigrationFragment extends Fragment {
       @NonNull LayoutInflater inflater,
       @Nullable ViewGroup container,
       @Nullable Bundle savedInstanceState) {
-    return inflater.inflate(R.layout.fragment_migration, container, false);
+    binding = FragmentMigrationBinding.inflate(inflater, container, false);
+    return binding.getRoot();
   }
 
   @Override
   public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-    DemoHost.applyBottomBarPadding(view.findViewById(R.id.migration_scroll));
+    NavigationHost.applyBottomBarPadding(binding.migrationRecycler);
+    binding.migrationRecycler.setLayoutManager(new LinearLayoutManager(requireContext()));
+    binding.migrationRecycler.setAdapter(new DocSectionAdapter(buildSections()));
+  }
+
+  @Override
+  public void onDestroyView() {
+    binding = null;
+    super.onDestroyView();
+  }
+
+  private List<DocSection> buildSections() {
+    String version = getString(R.string.docs_version);
+    return Arrays.asList(
+        new DocSection(
+            getString(R.string.badge_upgrading_latest_format, version),
+            true,
+            getString(R.string.migration_latest_title_format, version),
+            getString(R.string.migration_latest_desc_format, version),
+            getString(R.string.migration_304_code)),
+        new DocSection(
+            getString(R.string.badge_upgrading_300),
+            false,
+            getString(R.string.migration_300_title),
+            getString(R.string.migration_300_desc),
+            null),
+        new DocSection(
+            null,
+            false,
+            getString(R.string.migration_section_1_title),
+            null,
+            getString(R.string.migration_section_1_code)),
+        new DocSection(
+            null,
+            false,
+            getString(R.string.migration_section_2_title),
+            getString(R.string.migration_section_2_body),
+            null),
+        new DocSection(
+            null,
+            false,
+            getString(R.string.migration_section_3_title),
+            null,
+            getString(R.string.migration_section_3_code)));
   }
 }

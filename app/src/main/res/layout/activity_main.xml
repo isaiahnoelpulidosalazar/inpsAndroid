@@ -25,6 +25,7 @@
             android:paddingBottom="4dp">
 
             <TextView
+                android:id="@+id/docs_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/app_name"
@@ -33,18 +34,11 @@
                 android:textStyle="bold" />
 
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:id="@+id/docs_version_badge"
+                style="@style/Doc.Badge"
                 android:layout_marginStart="10dp"
-                android:background="@drawable/bg_doc_badge"
-                android:paddingStart="10dp"
-                android:paddingTop="3dp"
-                android:paddingEnd="10dp"
-                android:paddingBottom="3dp"
                 android:text="@string/docs_version_badge"
-                android:textColor="@color/doc_primary_ink"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:textSize="12sp" />
         </LinearLayout>
 
         <TextView
@@ -62,6 +56,7 @@
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:background="@color/doc_surface"
+            android:contentDescription="@string/cd_docs_tabs"
             app:tabIndicatorColor="@color/doc_primary"
             app:tabIndicatorFullWidth="false"
             app:tabIndicatorHeight="3dp"

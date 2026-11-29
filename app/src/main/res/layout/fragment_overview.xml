@@ -13,75 +13,18 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Getting Started Card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_doc_card"
-            android:orientation="vertical"
-            android:padding="18dp">
+        <com.aistudio.inpsandroid.demo.DocCardView
+            android:id="@+id/card_overview_getting_started"
+            style="@style/Doc.Card"
+            app:docBadge="@string/badge_getting_started"
+            app:docBadgeTeal="true"
+            app:docTitle="@string/overview_title" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_doc_badge_teal"
-                android:paddingStart="10dp"
-                android:paddingTop="3dp"
-                android:paddingEnd="10dp"
-                android:paddingBottom="3dp"
-                android:text="@string/badge_getting_started"
-                android:textColor="@color/doc_accent"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+        <com.aistudio.inpsandroid.demo.DocCardView
+            android:id="@+id/card_overview_architecture"
+            style="@style/Doc.Card.Spaced"
+            app:docTitle="@string/overview_architecture_title">
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="@string/overview_title"
-                android:textColor="@color/doc_ink"
-                android:textSize="18sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:lineSpacingExtra="3dp"
-                android:text="@string/overview_description"
-                android:textColor="@color/doc_ink_muted"
-                android:textSize="14sp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_code_block"
-                android:fontFamily="monospace"
-                android:padding="12dp"
-                android:text="@string/overview_gradle_snippet"
-                android:textColor="@color/doc_ink"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-        <!-- Package Architecture Card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:background="@drawable/bg_doc_card"
-            android:orientation="vertical"
-            android:padding="18dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/overview_architecture_title"
-                android:textColor="@color/doc_ink"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-
-            <!-- Core row -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -100,15 +43,11 @@
                     android:textStyle="bold" />
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    style="@style/Doc.Body"
                     android:text="@string/pkg_core_desc"
-                    android:textColor="@color/doc_ink_muted"
                     android:textSize="13sp" />
             </LinearLayout>
 
-            <!-- UI row -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -127,15 +66,11 @@
                     android:textStyle="bold" />
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    style="@style/Doc.Body"
                     android:text="@string/pkg_ui_desc"
-                    android:textColor="@color/doc_ink_muted"
                     android:textSize="13sp" />
             </LinearLayout>
 
-            <!-- Edu row -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -154,11 +89,8 @@
                     android:textStyle="bold" />
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    style="@style/Doc.Body"
                     android:text="@string/pkg_edu_desc"
-                    android:textColor="@color/doc_ink_muted"
                     android:textSize="13sp" />
             </LinearLayout>
 
@@ -200,34 +132,12 @@
                     android:textAllCaps="false"
                     app:inpsCornerRadius="12dp" />
             </LinearLayout>
-        </LinearLayout>
+        </com.aistudio.inpsandroid.demo.DocCardView>
 
-        <!-- Requirements Card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:background="@drawable/bg_doc_card"
-            android:orientation="vertical"
-            android:padding="18dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/overview_requirements_title"
-                android:textColor="@color/doc_ink"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:lineSpacingExtra="4dp"
-                android:text="@string/overview_requirements_body"
-                android:textColor="@color/doc_ink_muted"
-                android:textSize="14sp" />
-        </LinearLayout>
+        <com.aistudio.inpsandroid.demo.DocCardView
+            style="@style/Doc.Card.Spaced"
+            app:docDescription="@string/overview_requirements_body"
+            app:docTitle="@string/overview_requirements_title" />
 
     </LinearLayout>
 </ScrollView>

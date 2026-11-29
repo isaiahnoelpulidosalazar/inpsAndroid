@@ -39,6 +39,17 @@ public class FlippableImageView extends AppCompatImageView {
     Speed(long durationMs) {
       this.durationMs = durationMs;
     }
+
+    /**
+     * Returns the next speed preset in cyclic order ({@code SLOW -> NORMAL -> FAST -> SLOW}).
+     *
+     * @return next {@link Speed} preset
+     */
+    @NonNull
+    public Speed next() {
+      Speed[] values = values();
+      return values[(ordinal() + 1) % values.length];
+    }
   }
 
   private static final float CAMERA_DISTANCE_FACTOR = 8000f;
