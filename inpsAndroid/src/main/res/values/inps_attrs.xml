@@ -121,4 +121,39 @@
         <attr name="inpsShimmerEnabled" />
         <attr name="inpsShimmerDuration" />
     </declare-styleable>
+
+    <!-- Header title text displayed by ExpandableCard. -->
+    <attr name="inpsCardTitle" format="string" />
+    <!-- Initial expanded/collapsed state of ExpandableCard. -->
+    <attr name="inpsExpanded" format="boolean" />
+    <!-- Debounce interval in milliseconds before RoundedSearchBar dispatches query changes. -->
+    <attr name="inpsDebounceMs" format="integer" />
+    <!-- Number of verification digit cells rendered by OtpInputView. -->
+    <attr name="inpsDigitCount" format="integer" />
+    <!-- Horizontal spacing between OtpInputView digit cells. -->
+    <attr name="inpsCellSpacing" format="dimension" />
+    <!-- Masks OTP digits visually like password dots when true. -->
+    <attr name="inpsMaskOtp" format="boolean" />
+
+    <!-- Stylable attributes for ExpandableCard. -->
+    <declare-styleable name="InpsExpandableCard">
+        <attr name="inpsCornerRadius" />
+        <attr name="inpsIsTranslucent" />
+        <attr name="inpsCardTitle" />
+        <attr name="inpsExpanded" />
+    </declare-styleable>
+
+    <!-- Stylable attributes for RoundedSearchBar. -->
+    <declare-styleable name="InpsRoundedSearchBar">
+        <attr name="inpsCornerRadius" />
+        <attr name="inpsDebounceMs" />
+    </declare-styleable>
+
+    <!-- Stylable attributes for OtpInputView. -->
+    <declare-styleable name="InpsOtpInputView">
+        <attr name="inpsCornerRadius" />
+        <attr name="inpsDigitCount" />
+        <attr name="inpsCellSpacing" />
+        <attr name="inpsMaskOtp" />
+    </declare-styleable>
 </resources>
