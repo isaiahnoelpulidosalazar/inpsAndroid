@@ -103,4 +103,22 @@
         <attr name="inpsIsTranslucent" />
         <attr name="inpsBannerPlacement" />
     </declare-styleable>
+
+    <!-- Enables or disables the shimmer gradient animation on ShimmerPlaceholder. -->
+    <attr name="inpsShimmerEnabled" format="boolean" />
+    <!-- Duration in milliseconds for a single shimmer gradient sweep pass. -->
+    <attr name="inpsShimmerDuration" format="integer" />
+
+    <!-- Stylable attributes for RoundedProgressBar. -->
+    <declare-styleable name="InpsRoundedProgressBar">
+        <attr name="inpsCornerRadius" />
+    </declare-styleable>
+
+    <!-- Stylable attributes for ShimmerPlaceholder. -->
+    <declare-styleable name="InpsShimmerPlaceholder">
+        <attr name="inpsCornerRadius" />
+        <attr name="inpsIsTranslucent" />
+        <attr name="inpsShimmerEnabled" />
+        <attr name="inpsShimmerDuration" />
+    </declare-styleable>
 </resources>
