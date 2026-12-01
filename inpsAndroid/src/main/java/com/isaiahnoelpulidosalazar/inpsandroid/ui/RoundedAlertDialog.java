@@ -26,6 +26,7 @@ import com.isaiahnoelpulidosalazar.inpsandroid.R;
 public class RoundedAlertDialog {
 
   private final AlertDialog.Builder builder;
+  private final View dialogView;
   private final TextView titleView;
   private final ScrollView scrollView;
   private final RoundedButton leftButton;
@@ -39,7 +40,7 @@ public class RoundedAlertDialog {
    * @param context themed Activity or ContextThemeWrapper context
    */
   public RoundedAlertDialog(Context context) {
-    View dialogView =
+    dialogView =
         LayoutInflater.from(context)
             .inflate(
                 R.layout.inps_rounded_alert_dialog_layout,
@@ -168,15 +169,18 @@ public class RoundedAlertDialog {
   }
 
   /**
-   * Builds (once) and shows the dialog with a transparent window so the rounded shape is visible.
+   * Builds (once) and shows the dialog with a transparent window so the rounded shape and subtle
+   * entrance/exit animations are visible.
    */
   public void show() {
     if (alertDialog == null) {
       alertDialog = builder.create();
       alertDialog.setCancelable(cancelable);
+      alertDialog.setOnDismissListener(d -> clearAnimations());
       Window window = alertDialog.getWindow();
       if (window != null) {
         window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        window.setWindowAnimations(R.style.inps_dialog_window_animation);
       }
     }
     if (!alertDialog.isShowing()) {
@@ -195,6 +199,13 @@ public class RoundedAlertDialog {
 
   /** Dismisses the dialog; safe to call before {@link #show()}. */
   public void dismiss() {
+    clearAnimations();
     if (alertDialog != null) alertDialog.dismiss();
+  }
+
+  private void clearAnimations() {
+    dialogView.animate().cancel();
+    RoundedViewHelper.clearViewAnimation(leftButton);
+    RoundedViewHelper.clearViewAnimation(rightButton);
   }
 }

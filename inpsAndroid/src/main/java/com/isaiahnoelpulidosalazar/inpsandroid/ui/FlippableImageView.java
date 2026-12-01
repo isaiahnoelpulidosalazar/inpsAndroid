@@ -1,5 +1,6 @@
 package com.isaiahnoelpulidosalazar.inpsandroid.ui;
 
+import android.animation.TimeInterpolator;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.TypedArray;
@@ -9,6 +10,7 @@ import android.graphics.drawable.Drawable;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.util.AttributeSet;
+import android.view.animation.AccelerateDecelerateInterpolator;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -53,6 +55,7 @@ public class FlippableImageView extends AppCompatImageView {
   }
 
   private static final float CAMERA_DISTANCE_FACTOR = 8000f;
+  private static final TimeInterpolator FLIP_INTERPOLATOR = new AccelerateDecelerateInterpolator();
 
   private Drawable frontImage;
   private Drawable backImage;
@@ -224,7 +227,7 @@ public class FlippableImageView extends AppCompatImageView {
 
   /** Flips instantly without animation. */
   public void instantFlip() {
-    animate().cancel();
+    cancelFlipAnimation();
     flipped = !flipped;
     setRotationY(flipped ? 180f : 0f);
     syncSide();
@@ -235,10 +238,16 @@ public class FlippableImageView extends AppCompatImageView {
     flipped = !flipped;
     final float target = flipped ? 180f : 0f;
     long duration = (long) (speed.durationMs * Math.abs(target - getRotationY()) / 180f);
-    animate().cancel();
+    cancelFlipAnimation();
+    if (!isAttachedToWindow() || !RoundedViewHelper.areAnimatorsEnabled() || duration <= 0L) {
+      setRotationY(target);
+      syncSide();
+      return;
+    }
     animate()
         .rotationY(target)
         .setDuration(duration)
+        .setInterpolator(FLIP_INTERPOLATOR)
         .withLayer()
         .setUpdateListener(animation -> syncSide())
         .withEndAction(
@@ -274,6 +283,7 @@ public class FlippableImageView extends AppCompatImageView {
     }
     SavedState saved = (SavedState) state;
     super.onRestoreInstanceState(saved.getSuperState());
+    cancelFlipAnimation();
     flipped = saved.flipped;
     showingBack = flipped;
     setRotationY(flipped ? 180f : 0f);
@@ -282,8 +292,13 @@ public class FlippableImageView extends AppCompatImageView {
 
   @Override
   protected void onDetachedFromWindow() {
-    animate().cancel();
+    cancelFlipAnimation();
     super.onDetachedFromWindow();
+  }
+
+  private void cancelFlipAnimation() {
+    animate().setUpdateListener(null);
+    animate().cancel();
   }
 
   /** Swaps the drawn side when the rotation passes the edge-on point (90 degrees). */

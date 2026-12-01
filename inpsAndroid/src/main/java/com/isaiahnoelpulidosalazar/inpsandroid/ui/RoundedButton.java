@@ -61,4 +61,27 @@ public class RoundedButton extends AppCompatButton {
         true,
         true);
   }
+
+  @Override
+  public void setPressed(boolean pressed) {
+    boolean changed = pressed != isPressed();
+    super.setPressed(pressed);
+    if (changed && isEnabled()) {
+      RoundedViewHelper.animatePressScale(this, pressed, 0.97f);
+    }
+  }
+
+  @Override
+  public void setEnabled(boolean enabled) {
+    super.setEnabled(enabled);
+    if (!enabled) {
+      RoundedViewHelper.clearViewAnimation(this);
+    }
+  }
+
+  @Override
+  protected void onDetachedFromWindow() {
+    RoundedViewHelper.clearViewAnimation(this);
+    super.onDetachedFromWindow();
+  }
 }

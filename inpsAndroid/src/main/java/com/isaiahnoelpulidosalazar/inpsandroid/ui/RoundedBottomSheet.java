@@ -1,6 +1,5 @@
 package com.isaiahnoelpulidosalazar.inpsandroid.ui;
 
-import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -10,7 +9,6 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.RippleDrawable;
-import android.os.Build;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -21,8 +19,6 @@ import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
 import android.view.Window;
 import android.view.WindowManager;
-import android.view.animation.AccelerateInterpolator;
-import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -31,7 +27,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatDialog;
-import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -61,8 +56,9 @@ public class RoundedBottomSheet {
   private static final float DIM_AMOUNT = 0.45f;
   private static final float DISMISS_DRAG_FRACTION = 0.28f;
   private static final float DISMISS_VELOCITY_THRESHOLD_PX = 1200f;
-  private static final long ENTER_ANIMATION_MS = 240L;
+  private static final long ENTER_ANIMATION_MS = 200L;
   private static final long EXIT_ANIMATION_MS = 200L;
+  private static final long SNAP_BACK_ANIMATION_MS = 180L;
 
   private final Context context;
   private final AppCompatDialog dialog;
@@ -75,6 +71,7 @@ public class RoundedBottomSheet {
   private final LinearLayout actionsContainer;
   private final RoundedButton secondaryButton;
   private final RoundedButton primaryButton;
+  private final DragDismissTouchListener dragListener;
 
   private boolean cancelable = true;
   private boolean canceledOnTouchOutside = true;
@@ -117,8 +114,7 @@ public class RoundedBottomSheet {
     dialog.setCanceledOnTouchOutside(canceledOnTouchOutside);
     dialog.setOnDismissListener(
         d -> {
-          dismissing = false;
-          sheetContainer.setTranslationY(0f);
+          cleanupAnimations();
           if (externalDismissListener != null) {
             externalDismissListener.onDismiss(d);
           }
@@ -137,6 +133,7 @@ public class RoundedBottomSheet {
           }
         });
 
+    dragListener = new DragDismissTouchListener();
     attachDragDismissListeners();
   }
 
@@ -461,6 +458,7 @@ public class RoundedBottomSheet {
     dismissing = false;
     sheetContainer.animate().cancel();
     sheetContainer.setTranslationY(0f);
+    sheetContainer.setAlpha(1f);
 
     if (!dialog.isShowing()) {
       configureWindow();
@@ -471,11 +469,13 @@ public class RoundedBottomSheet {
             int height = sheetContainer.getHeight();
             if (height > 0 && dialog.isShowing() && !dismissing && areAnimatorsEnabledCompat()) {
               sheetContainer.setTranslationY(height);
+              sheetContainer.setAlpha(0.92f);
               sheetContainer
                   .animate()
                   .translationY(0f)
+                  .alpha(1f)
                   .setDuration(ENTER_ANIMATION_MS)
-                  .setInterpolator(new DecelerateInterpolator(1.8f))
+                  .setInterpolator(RoundedViewHelper.DECELERATE_INTERPOLATOR)
                   .start();
             }
           });
@@ -498,11 +498,20 @@ public class RoundedBottomSheet {
 
   /** Dismisses immediately without running the slide-down exit animation. */
   public void dismissImmediately() {
-    dismissing = false;
-    sheetContainer.animate().cancel();
+    cleanupAnimations();
     if (dialog.isShowing()) {
       dialog.dismiss();
     }
+  }
+
+  private void cleanupAnimations() {
+    dismissing = false;
+    sheetContainer.animate().cancel();
+    sheetContainer.setTranslationY(0f);
+    sheetContainer.setAlpha(1f);
+    RoundedViewHelper.clearViewAnimation(secondaryButton);
+    RoundedViewHelper.clearViewAnimation(primaryButton);
+    dragListener.recycleTracker();
   }
 
   private void animateAndClose(boolean cancel) {
@@ -524,8 +533,9 @@ public class RoundedBottomSheet {
     sheetContainer
         .animate()
         .translationY(height)
+        .alpha(0.92f)
         .setDuration(EXIT_ANIMATION_MS)
-        .setInterpolator(new AccelerateInterpolator(1.4f))
+        .setInterpolator(RoundedViewHelper.GENTLE_INTERPOLATOR)
         .withEndAction(
             () -> {
               dismissing = false;
@@ -562,14 +572,13 @@ public class RoundedBottomSheet {
   @SuppressLint("ClickableViewAccessibility")
   private void attachDragDismissListeners() {
     // DragDismissTouchListener invokes v.performClick() when a tap completes without dragging.
-    DragDismissTouchListener dragListener = new DragDismissTouchListener();
     handleArea.setOnTouchListener(dragListener);
     titleView.setOnTouchListener(dragListener);
     subtitleView.setOnTouchListener(dragListener);
   }
 
   private static boolean areAnimatorsEnabledCompat() {
-    return Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ValueAnimator.areAnimatorsEnabled();
+    return RoundedViewHelper.areAnimatorsEnabled();
   }
 
   private void configureWindow() {
@@ -629,16 +638,7 @@ public class RoundedBottomSheet {
   }
 
   private static int resolveThemeColor(Context context, int attr, int fallback) {
-    TypedValue tv = new TypedValue();
-    if (context.getTheme().resolveAttribute(attr, tv, true)) {
-      if (tv.type >= TypedValue.TYPE_FIRST_COLOR_INT && tv.type <= TypedValue.TYPE_LAST_COLOR_INT) {
-        return tv.data;
-      }
-      if (tv.resourceId != 0) {
-        return ContextCompat.getColor(context, tv.resourceId);
-      }
-    }
-    return fallback;
+    return RoundedViewHelper.resolveThemeColor(context, attr, fallback);
   }
 
   private final class DragDismissTouchListener implements View.OnTouchListener {
@@ -697,8 +697,8 @@ public class RoundedBottomSheet {
               sheetContainer
                   .animate()
                   .translationY(0f)
-                  .setDuration(200L)
-                  .setInterpolator(new DecelerateInterpolator(1.6f))
+                  .setDuration(SNAP_BACK_ANIMATION_MS)
+                  .setInterpolator(RoundedViewHelper.DECELERATE_INTERPOLATOR)
                   .start();
             }
             isDragging = false;

@@ -1,6 +1,8 @@
 package com.isaiahnoelpulidosalazar.inpsandroid.ui;
 
 import android.content.Context;
+import android.graphics.Rect;
+import android.graphics.drawable.GradientDrawable;
 import android.util.AttributeSet;
 import android.widget.LinearLayout;
 import androidx.annotation.NonNull;
@@ -13,6 +15,8 @@ import com.isaiahnoelpulidosalazar.inpsandroid.R;
  * (default false).
  */
 public class RoundedLinearLayout extends LinearLayout {
+
+  @Nullable private RoundedViewHelper.FocusStrokeAnimator focusStrokeAnimator;
 
   /**
    * Programmatic constructor creating a rounded {@link LinearLayout} with an 8dp corner radius.
@@ -62,17 +66,48 @@ public class RoundedLinearLayout extends LinearLayout {
   }
 
   private void init(@Nullable AttributeSet attrs, int defStyleAttr) {
-    RoundedViewHelper.apply(
-        this,
-        attrs,
-        defStyleAttr,
-        R.styleable.InpsRoundedLinearLayout,
-        R.styleable.InpsRoundedLinearLayout_inpsCornerRadius,
-        R.styleable.InpsRoundedLinearLayout_inpsIsTranslucent,
-        false,
-        RoundedViewHelper.dp(getContext(), RoundedViewHelper.DEFAULT_LAYOUT_RADIUS_DP),
-        true,
-        false,
-        false);
+    GradientDrawable background =
+        RoundedViewHelper.apply(
+            this,
+            attrs,
+            defStyleAttr,
+            R.styleable.InpsRoundedLinearLayout,
+            R.styleable.InpsRoundedLinearLayout_inpsCornerRadius,
+            R.styleable.InpsRoundedLinearLayout_inpsIsTranslucent,
+            false,
+            RoundedViewHelper.dp(getContext(), RoundedViewHelper.DEFAULT_LAYOUT_RADIUS_DP),
+            true,
+            false,
+            false);
+    if (background != null) {
+      focusStrokeAnimator = new RoundedViewHelper.FocusStrokeAnimator(this, background);
+    }
+  }
+
+  @Override
+  public void setPressed(boolean pressed) {
+    boolean changed = pressed != isPressed();
+    super.setPressed(pressed);
+    if (changed && isClickable() && isEnabled()) {
+      RoundedViewHelper.animatePressScale(this, pressed, 0.985f);
+    }
+  }
+
+  @Override
+  protected void onFocusChanged(
+      boolean focused, int direction, @Nullable Rect previouslyFocusedRect) {
+    super.onFocusChanged(focused, direction, previouslyFocusedRect);
+    if (focusStrokeAnimator != null && isFocusable()) {
+      focusStrokeAnimator.onFocusChanged(focused);
+    }
+  }
+
+  @Override
+  protected void onDetachedFromWindow() {
+    if (focusStrokeAnimator != null) {
+      focusStrokeAnimator.cancel();
+    }
+    RoundedViewHelper.clearViewAnimation(this);
+    super.onDetachedFromWindow();
   }
 }

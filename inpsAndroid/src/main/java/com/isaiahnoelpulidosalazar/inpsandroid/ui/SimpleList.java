@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.SimpleItemAnimator;
 import com.isaiahnoelpulidosalazar.inpsandroid.R;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -141,8 +142,26 @@ public class SimpleList extends FrameLayout {
     }
     recyclerView.setLayoutManager(
         new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false));
+    RecyclerView.ItemAnimator itemAnimator = recyclerView.getItemAnimator();
+    if (itemAnimator instanceof SimpleItemAnimator) {
+      SimpleItemAnimator simpleAnimator = (SimpleItemAnimator) itemAnimator;
+      simpleAnimator.setAddDuration(180L);
+      simpleAnimator.setRemoveDuration(160L);
+      simpleAnimator.setMoveDuration(200L);
+      simpleAnimator.setChangeDuration(180L);
+      simpleAnimator.setSupportsChangeAnimations(false);
+    }
     recyclerView.setAdapter(adapter);
     addView(recyclerView, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+  }
+
+  @Override
+  protected void onDetachedFromWindow() {
+    RecyclerView.ItemAnimator itemAnimator = recyclerView.getItemAnimator();
+    if (itemAnimator != null) {
+      itemAnimator.endAnimations();
+    }
+    super.onDetachedFromWindow();
   }
 
   /**
@@ -544,6 +563,13 @@ public class SimpleList extends FrameLayout {
         row.setText(value);
         row.setPadding(padLeftPx, padTopPx, padRightPx, padBottomPx);
       }
+    }
+
+    @Override
+    public void onViewRecycled(@NonNull RecyclerView.ViewHolder holder) {
+      super.onViewRecycled(holder);
+      RoundedViewHelper.clearViewAnimation(holder.itemView);
+      holder.itemView.setAlpha(1f);
     }
   }
 
