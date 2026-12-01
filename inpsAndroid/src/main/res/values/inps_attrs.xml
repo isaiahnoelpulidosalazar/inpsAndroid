@@ -82,4 +82,25 @@
         <attr name="inpsDropdownTitle" />
         <attr name="inpsSearchHint" />
     </declare-styleable>
+
+    <!-- Placement edge for RoundedBanner overlays (top or bottom). -->
+    <attr name="inpsBannerPlacement" format="enum">
+        <enum name="top" value="0" />
+        <enum name="bottom" value="1" />
+    </attr>
+    <!-- Optional string-array resource populating RoundedSegmentedControl labels in XML. -->
+    <attr name="inpsSegments" format="reference" />
+
+    <!-- Stylable attributes for RoundedSegmentedControl. -->
+    <declare-styleable name="InpsRoundedSegmentedControl">
+        <attr name="inpsCornerRadius" />
+        <attr name="inpsSegments" />
+    </declare-styleable>
+
+    <!-- Stylable attributes for RoundedBanner. -->
+    <declare-styleable name="InpsRoundedBanner">
+        <attr name="inpsCornerRadius" />
+        <attr name="inpsIsTranslucent" />
+        <attr name="inpsBannerPlacement" />
+    </declare-styleable>
 </resources>
