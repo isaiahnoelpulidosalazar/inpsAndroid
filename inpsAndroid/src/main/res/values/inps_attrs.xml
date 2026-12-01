@@ -62,4 +62,24 @@
             <enum name="fast" value="2" />
         </attr>
     </declare-styleable>
+
+    <!-- Enables optional search/filter input inside the RoundedDropdown option sheet. -->
+    <attr name="inpsSearchEnabled" format="boolean" />
+    <!-- Optional title displayed in the RoundedDropdown selection bottom sheet. -->
+    <attr name="inpsDropdownTitle" format="string" />
+    <!-- Optional hint shown in the RoundedDropdown search input when filtering is enabled. -->
+    <attr name="inpsSearchHint" format="string" />
+
+    <!-- Stylable attributes for RoundedSwitch. -->
+    <declare-styleable name="InpsRoundedSwitch">
+        <attr name="inpsCornerRadius" />
+    </declare-styleable>
+
+    <!-- Stylable attributes for RoundedDropdown. -->
+    <declare-styleable name="InpsRoundedDropdown">
+        <attr name="inpsCornerRadius" />
+        <attr name="inpsSearchEnabled" />
+        <attr name="inpsDropdownTitle" />
+        <attr name="inpsSearchHint" />
+    </declare-styleable>
 </resources>

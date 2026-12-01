@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inps_dropdown_default_title">Select option</string>
+    <string name="inps_dropdown_default_hint">Select option</string>
+    <string name="inps_dropdown_search_hint">Search options&#8230;</string>
+    <string name="inps_dropdown_empty">No matching options</string>
+</resources>

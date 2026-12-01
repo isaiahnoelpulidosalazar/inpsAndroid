@@ -69,6 +69,19 @@ public class RoundedEditText extends AppCompatEditText {
     }
   }
 
+  /**
+   * Updates the corner radius of the library-managed rounded background in dp.
+   *
+   * @param dp corner radius in density-independent pixels
+   */
+  public void setCornerRadiusDp(float dp) {
+    if (getBackground() instanceof GradientDrawable) {
+      ((GradientDrawable) getBackground().mutate())
+          .setCornerRadius(Math.max(0f, RoundedViewHelper.dp(getContext(), dp)));
+      invalidateOutline();
+    }
+  }
+
   @Override
   protected void onFocusChanged(
       boolean focused, int direction, @Nullable Rect previouslyFocusedRect) {
