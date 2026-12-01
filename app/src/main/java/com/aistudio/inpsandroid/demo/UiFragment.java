@@ -34,6 +34,7 @@ public class UiFragment extends Fragment {
 
   private FragmentUiBinding binding;
   private NotesViewModel notesViewModel;
+  private final UiNewWidgetsDemo newWidgetsDemo = new UiNewWidgetsDemo();
 
   @Nullable
   @Override
@@ -54,6 +55,14 @@ public class UiFragment extends Fragment {
     setupFlippableCard(savedInstanceState);
     setupOverlays();
     setupSimpleList();
+    newWidgetsDemo.bind(
+        binding, requireContext(), getActivity(), this::showInfoDialog, savedInstanceState);
+  }
+
+  @Override
+  public void onViewStateRestored(@Nullable Bundle savedInstanceState) {
+    super.onViewStateRestored(savedInstanceState);
+    newWidgetsDemo.syncAfterViewStateRestored();
   }
 
   @Override
@@ -62,10 +71,12 @@ public class UiFragment extends Fragment {
     if (binding != null) {
       outState.putCharSequence(STATE_DRAWABLES_OUTPUT, binding.uiDrawablesOutput.getText());
     }
+    newWidgetsDemo.saveState(outState);
   }
 
   @Override
   public void onDestroyView() {
+    newWidgetsDemo.unbind();
     binding = null;
     super.onDestroyView();
   }

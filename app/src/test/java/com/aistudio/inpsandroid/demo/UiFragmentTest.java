@@ -11,8 +11,18 @@ import android.os.Looper;
 import android.view.View;
 import android.widget.TextView;
 import androidx.fragment.app.FragmentActivity;
+import com.isaiahnoelpulidosalazar.inpsandroid.ui.ExpandableCard;
+import com.isaiahnoelpulidosalazar.inpsandroid.ui.OtpInputView;
+import com.isaiahnoelpulidosalazar.inpsandroid.ui.RoundedBanner;
 import com.isaiahnoelpulidosalazar.inpsandroid.ui.RoundedCheckBox;
+import com.isaiahnoelpulidosalazar.inpsandroid.ui.RoundedConstraintLayout;
+import com.isaiahnoelpulidosalazar.inpsandroid.ui.RoundedDropdown;
 import com.isaiahnoelpulidosalazar.inpsandroid.ui.RoundedEditText;
+import com.isaiahnoelpulidosalazar.inpsandroid.ui.RoundedProgressBar;
+import com.isaiahnoelpulidosalazar.inpsandroid.ui.RoundedSearchBar;
+import com.isaiahnoelpulidosalazar.inpsandroid.ui.RoundedSegmentedControl;
+import com.isaiahnoelpulidosalazar.inpsandroid.ui.RoundedSwitch;
+import com.isaiahnoelpulidosalazar.inpsandroid.ui.ShimmerPlaceholder;
 import com.isaiahnoelpulidosalazar.inpsandroid.ui.SimpleList;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -178,6 +188,126 @@ public class UiFragmentTest {
       SimpleList recreatedList = recreated.requireView().findViewById(R.id.simple_list);
       assertNotNull(recreatedList);
       assertEquals(3, recreatedList.getItems().size());
+    }
+  }
+
+  @Test
+  public void allNewPhaseOneThroughFourAndConstraintWidgetsWorkEndToEnd() {
+    try (ActivityController<UiHostActivity> controller =
+        Robolectric.buildActivity(UiHostActivity.class).setup()) {
+      UiHostActivity activity = controller.get();
+      UiFragment fragment =
+          (UiFragment) activity.getSupportFragmentManager().findFragmentByTag("ui");
+      assertNotNull(fragment);
+      Shadows.shadowOf(Looper.getMainLooper()).idle();
+      View root = fragment.requireView();
+
+      // RoundedConstraintLayout + standalone RoundedEditText
+      RoundedConstraintLayout constraintDemo = root.findViewById(R.id.ui_rounded_constraint_demo);
+      RoundedEditText quickEdit = root.findViewById(R.id.ui_quick_edit_text);
+      TextView constraintOutput = root.findViewById(R.id.ui_constraint_output);
+      assertNotNull(constraintDemo);
+      quickEdit.setText("Compose-free");
+      root.findViewById(R.id.btn_preview_edit_text).performClick();
+      assertTrue(constraintOutput.getText().toString().contains("Compose-free"));
+
+      // Phase 1: RoundedSwitch & RoundedDropdown
+      RoundedSwitch primarySwitch = root.findViewById(R.id.ui_switch_live);
+      RoundedSwitch searchSwitch = root.findViewById(R.id.ui_switch_search_filter);
+      RoundedDropdown dropdown = root.findViewById(R.id.ui_component_dropdown);
+      TextView formOutput = root.findViewById(R.id.ui_form_controls_output);
+      assertTrue(primarySwitch.isChecked());
+      primarySwitch.performClick();
+      assertFalse(primarySwitch.isChecked());
+      searchSwitch.performClick();
+      assertFalse(dropdown.isSearchEnabled());
+      searchSwitch.performClick();
+      assertTrue(dropdown.isSearchEnabled());
+      dropdown.setSelectedIndex(1, true);
+      assertTrue(formOutput.getText().toString().contains("Glass Translucent"));
+
+      // Phase 2: RoundedSegmentedControl & RoundedBanner
+      RoundedSegmentedControl segments = root.findViewById(R.id.ui_segmented_control);
+      TextView navOutput = root.findViewById(R.id.ui_nav_feedback_output);
+      segments.setSelectedIndex(2, false);
+      root.findViewById(R.id.btn_show_banner_translucent).performClick();
+      Shadows.shadowOf(Looper.getMainLooper()).idle();
+      android.view.ViewGroup contentRoot = activity.findViewById(android.R.id.content);
+      RoundedBanner shownBanner = null;
+      for (int i = 0; i < contentRoot.getChildCount(); i++) {
+        if (contentRoot.getChildAt(i) instanceof RoundedBanner) {
+          shownBanner = (RoundedBanner) contentRoot.getChildAt(i);
+        }
+      }
+      assertNotNull(shownBanner);
+      assertTrue(shownBanner.isShowing());
+      assertTrue(navOutput.getText().toString().contains("Translucent"));
+      shownBanner.getActionButton().performClick();
+      Shadows.shadowOf(Looper.getMainLooper()).idle();
+      assertFalse(shownBanner.isShowing());
+
+      // Phase 3: RoundedProgressBar & ShimmerPlaceholder
+      RoundedProgressBar progressBar = root.findViewById(R.id.ui_progress_bar);
+      ShimmerPlaceholder shimmer = root.findViewById(R.id.ui_shimmer_container);
+      TextView loadingOutput = root.findViewById(R.id.ui_loading_output);
+      assertEquals(45, progressBar.getProgress());
+      root.findViewById(R.id.btn_progress_step).performClick();
+      assertEquals(70, progressBar.getProgress());
+      root.findViewById(R.id.btn_progress_mode).performClick();
+      assertTrue(progressBar.isIndeterminate());
+      root.findViewById(R.id.btn_toggle_shimmer).performClick();
+      assertFalse(shimmer.isShimmerEnabled());
+      assertTrue(loadingOutput.getText().toString().contains("Paused"));
+
+      // Phase 4: ExpandableCard, OtpInputView & RoundedSearchBar
+      ExpandableCard expandableCard = root.findViewById(R.id.ui_expandable_card);
+      OtpInputView otpInput = root.findViewById(R.id.ui_otp_input);
+      RoundedSearchBar searchBar = root.findViewById(R.id.ui_search_bar);
+      SimpleList searchResults = root.findViewById(R.id.ui_search_result_list);
+      TextView compositeOutput = root.findViewById(R.id.ui_composite_output);
+
+      assertFalse(expandableCard.isExpanded());
+      expandableCard.getHeaderView().performClick();
+      assertTrue(expandableCard.isExpanded());
+
+      assertEquals(20, searchResults.getItems().size());
+      searchBar.setQuery("Banner");
+      Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(200));
+      assertEquals(1, searchResults.getItems().size());
+      assertEquals("RoundedBanner", searchResults.getItems().get(0));
+
+      otpInput.setCode("999999");
+      assertTrue(otpInput.isInvalid());
+      otpInput.setCode("123456");
+      assertFalse(otpInput.isInvalid());
+      root.findViewById(R.id.btn_otp_mask).performClick();
+      assertTrue(otpInput.isMaskInput());
+      assertTrue(compositeOutput.getText().toString().contains("Verified"));
+
+      // Recreation preserves states without crashing or losing selections/labels
+      controller.recreate();
+      Shadows.shadowOf(Looper.getMainLooper()).idle();
+      UiFragment recreated =
+          (UiFragment) controller.get().getSupportFragmentManager().findFragmentByTag("ui");
+      assertNotNull(recreated);
+      View recreatedRoot = recreated.requireView();
+      assertFalse(((RoundedSwitch) recreatedRoot.findViewById(R.id.ui_switch_live)).isChecked());
+      assertEquals(
+          "Glass Translucent",
+          ((RoundedDropdown) recreatedRoot.findViewById(R.id.ui_component_dropdown))
+              .getSelectedValue());
+      assertTrue(
+          ((RoundedProgressBar) recreatedRoot.findViewById(R.id.ui_progress_bar))
+              .isIndeterminate());
+      assertFalse(
+          ((ShimmerPlaceholder) recreatedRoot.findViewById(R.id.ui_shimmer_container))
+              .isShimmerEnabled());
+      assertTrue(
+          ((ExpandableCard) recreatedRoot.findViewById(R.id.ui_expandable_card)).isExpanded());
+      assertTrue(((OtpInputView) recreatedRoot.findViewById(R.id.ui_otp_input)).isMaskInput());
+      assertEquals(
+          activity.getString(R.string.btn_otp_mask_on),
+          ((TextView) recreatedRoot.findViewById(R.id.btn_otp_mask)).getText().toString());
     }
   }
 }
