@@ -7,8 +7,10 @@
     <color name="doc_ink">#0F172A</color>
     <color name="doc_ink_muted">#475569</color>
     <color name="doc_primary">#1D4ED8</color>
+    <color name="doc_on_primary">#FFFFFF</color>
     <color name="doc_primary_soft">#DBEAFE</color>
     <color name="doc_primary_ink">#1E3A8A</color>
     <color name="doc_accent">#0F766E</color>
     <color name="doc_accent_soft">#CCFBF1</color>
+    <color name="doc_highlight">#1A1D4ED8</color>
 </resources>

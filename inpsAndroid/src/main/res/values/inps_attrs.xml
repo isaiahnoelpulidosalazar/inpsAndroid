@@ -62,4 +62,98 @@
             <enum name="fast" value="2" />
         </attr>
     </declare-styleable>
+
+    <!-- Enables optional search/filter input inside the RoundedDropdown option sheet. -->
+    <attr name="inpsSearchEnabled" format="boolean" />
+    <!-- Optional title displayed in the RoundedDropdown selection bottom sheet. -->
+    <attr name="inpsDropdownTitle" format="string" />
+    <!-- Optional hint shown in the RoundedDropdown search input when filtering is enabled. -->
+    <attr name="inpsSearchHint" format="string" />
+
+    <!-- Stylable attributes for RoundedSwitch. -->
+    <declare-styleable name="InpsRoundedSwitch">
+        <attr name="inpsCornerRadius" />
+    </declare-styleable>
+
+    <!-- Stylable attributes for RoundedDropdown. -->
+    <declare-styleable name="InpsRoundedDropdown">
+        <attr name="inpsCornerRadius" />
+        <attr name="inpsSearchEnabled" />
+        <attr name="inpsDropdownTitle" />
+        <attr name="inpsSearchHint" />
+    </declare-styleable>
+
+    <!-- Placement edge for RoundedBanner overlays (top or bottom). -->
+    <attr name="inpsBannerPlacement" format="enum">
+        <enum name="top" value="0" />
+        <enum name="bottom" value="1" />
+    </attr>
+    <!-- Optional string-array resource populating RoundedSegmentedControl labels in XML. -->
+    <attr name="inpsSegments" format="reference" />
+
+    <!-- Stylable attributes for RoundedSegmentedControl. -->
+    <declare-styleable name="InpsRoundedSegmentedControl">
+        <attr name="inpsCornerRadius" />
+        <attr name="inpsSegments" />
+    </declare-styleable>
+
+    <!-- Stylable attributes for RoundedBanner. -->
+    <declare-styleable name="InpsRoundedBanner">
+        <attr name="inpsCornerRadius" />
+        <attr name="inpsIsTranslucent" />
+        <attr name="inpsBannerPlacement" />
+    </declare-styleable>
+
+    <!-- Enables or disables the shimmer gradient animation on ShimmerPlaceholder. -->
+    <attr name="inpsShimmerEnabled" format="boolean" />
+    <!-- Duration in milliseconds for a single shimmer gradient sweep pass. -->
+    <attr name="inpsShimmerDuration" format="integer" />
+
+    <!-- Stylable attributes for RoundedProgressBar. -->
+    <declare-styleable name="InpsRoundedProgressBar">
+        <attr name="inpsCornerRadius" />
+    </declare-styleable>
+
+    <!-- Stylable attributes for ShimmerPlaceholder. -->
+    <declare-styleable name="InpsShimmerPlaceholder">
+        <attr name="inpsCornerRadius" />
+        <attr name="inpsIsTranslucent" />
+        <attr name="inpsShimmerEnabled" />
+        <attr name="inpsShimmerDuration" />
+    </declare-styleable>
+
+    <!-- Header title text displayed by ExpandableCard. -->
+    <attr name="inpsCardTitle" format="string" />
+    <!-- Initial expanded/collapsed state of ExpandableCard. -->
+    <attr name="inpsExpanded" format="boolean" />
+    <!-- Debounce interval in milliseconds before RoundedSearchBar dispatches query changes. -->
+    <attr name="inpsDebounceMs" format="integer" />
+    <!-- Number of verification digit cells rendered by OtpInputView. -->
+    <attr name="inpsDigitCount" format="integer" />
+    <!-- Horizontal spacing between OtpInputView digit cells. -->
+    <attr name="inpsCellSpacing" format="dimension" />
+    <!-- Masks OTP digits visually like password dots when true. -->
+    <attr name="inpsMaskOtp" format="boolean" />
+
+    <!-- Stylable attributes for ExpandableCard. -->
+    <declare-styleable name="InpsExpandableCard">
+        <attr name="inpsCornerRadius" />
+        <attr name="inpsIsTranslucent" />
+        <attr name="inpsCardTitle" />
+        <attr name="inpsExpanded" />
+    </declare-styleable>
+
+    <!-- Stylable attributes for RoundedSearchBar. -->
+    <declare-styleable name="InpsRoundedSearchBar">
+        <attr name="inpsCornerRadius" />
+        <attr name="inpsDebounceMs" />
+    </declare-styleable>
+
+    <!-- Stylable attributes for OtpInputView. -->
+    <declare-styleable name="InpsOtpInputView">
+        <attr name="inpsCornerRadius" />
+        <attr name="inpsDigitCount" />
+        <attr name="inpsCellSpacing" />
+        <attr name="inpsMaskOtp" />
+    </declare-styleable>
 </resources>

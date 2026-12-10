@@ -1,7 +1,8 @@
 <resources>
     <string name="app_name">inpsAndroid</string>
-    <string name="docs_version_badge">v3.0.4</string>
     <string name="docs_subtitle">Android Utility, UI &amp; Edu Library Docs</string>
+    <string name="cd_docs_tabs">Documentation section tabs</string>
+    <string name="cd_version_badge_format">Library version %1$s</string>
 
     <string name="tab_overview">Overview</string>
     <string name="tab_core">Core</string>
@@ -13,6 +14,7 @@
     <string name="btn_base64">Base64 &amp; Capitalize</string>
     <string name="btn_validate_email">Validate Email</string>
     <string name="btn_add_note">Save Note to EasySQL</string>
+    <string name="btn_web_get_example">GET example</string>
     <string name="btn_time_left">Calculate TimeLeft</string>
     <string name="btn_show_dialog">Show RoundedAlertDialog</string>
     <string name="btn_show_bottom_sheet">Show RoundedBottomSheet</string>
@@ -25,6 +27,7 @@
     <string name="btn_send_notification">Send Notification</string>
     <string name="btn_send_big_text_notification">BigText Alert</string>
     <string name="btn_cancel_notifications">Cancel All</string>
+    <string name="btn_open_notification_settings">Open Settings</string>
     <string name="cd_flippable_card">Interactive flippable card preview</string>
     <string name="cb_bounce_toggle">Bounce Animation Enabled</string>
     <string name="cb_card_sample">Card style checkbox (14dp radius)</string>
@@ -35,13 +38,13 @@
     <!-- Overview Tab -->
     <string name="badge_getting_started">GETTING STARTED</string>
     <string name="overview_title">Modular Android Boilerplate Killer</string>
-    <string name="overview_description">inpsAndroid 3.0.4 organizes utilities, drop-in UI widgets, and educational algorithm/audio modules under com.isaiahnoelpulidosalazar.inpsandroid.</string>
-    <string name="overview_gradle_snippet">dependencies {\n    implementation \'com.github.isaiahnoelpulidosalazar:inpsAndroid:3.0.4\'\n}</string>
+    <string name="overview_description_format">inpsAndroid %1$s organizes utilities, drop-in UI widgets, and educational algorithm/audio modules under com.isaiahnoelpulidosalazar.inpsandroid.</string>
+    <string name="overview_gradle_snippet_format">dependencies {\n    implementation \'com.github.isaiahnoelpulidosalazar:inpsAndroid:%1$s\'\n}</string>
     <string name="overview_architecture_title">Package Architecture</string>
     <string name="pkg_core_label">…inpsandroid.core</string>
     <string name="pkg_core_desc">MainThread, WebRequest, EasySQL, EasyNotification, Converters, EmailDomainAllowList, StringChecks, TimeLeft</string>
     <string name="pkg_ui_label">…inpsandroid.ui</string>
-    <string name="pkg_ui_desc">RoundedButton, RoundedCheckBox, RoundedEditText, RoundedLinearLayout, RoundedConstraintLayout, RoundedAlertDialog, RoundedBottomSheet, SimpleList, FlippableImageView, Fullscreen, Drawables</string>
+    <string name="pkg_ui_desc">RoundedButton, RoundedCheckBox, RoundedSwitch, RoundedEditText, RoundedDropdown, RoundedSearchBar, OtpInputView, RoundedLinearLayout, RoundedConstraintLayout, ExpandableCard, RoundedSegmentedControl, RoundedBanner, RoundedProgressBar, ShimmerPlaceholder, RoundedAlertDialog, RoundedBottomSheet, SimpleList, FlippableImageView, Fullscreen, Drawables</string>
     <string name="pkg_edu_label">…inpsandroid.edu</string>
     <string name="pkg_edu_desc">edu.sort.Sort, AreaCalculator, SoundSynthesizer</string>
     <string name="btn_explore_core">Explore Core</string>
@@ -62,6 +65,11 @@
     <string name="core_webrequest_title">WebRequest &amp; TimeLeft</string>
     <string name="core_webrequest_desc">WebRequest uses a 4-thread pool and a bounded queue of 64, returning a cancellable Call handle with json(), maxResponseBytes(), and charset parsing.</string>
     <string name="core_webrequest_snippet">WebRequest.Call call = WebRequest.post(url)\n  .json(\"{\\\"hello\\\":\\\"world\\\"}\")\n  .maxResponseBytes(1024 * 1024)\n  .enqueue(callback);</string>
+    <string name="core_web_output_placeholder">Tap GET example to run an asynchronous WebRequest.</string>
+    <string name="core_web_loading_format">Loading GET %1$s…</string>
+    <string name="core_web_success_format">HTTP %1$d:\n%2$s</string>
+    <string name="core_web_http_error_format">HTTP error %1$d:\n%2$s</string>
+    <string name="core_web_error_format">Request failed (%1$s): %2$s</string>
     <string name="core_time_output_placeholder">TimeLeft.seconds / minutes / hours ready.</string>
     <string name="badge_notifications">NOTIFICATIONS</string>
     <string name="core_notifications_title">EasyNotification Dispatcher</string>
@@ -79,13 +87,13 @@
     <string name="core_notif_channel_name">Demo Alerts</string>
     <string name="core_notif_channel_desc">Notifications dispatched from the inpsAndroid Core tab</string>
     <string name="core_notif_title">inpsAndroid Alert</string>
-    <string name="core_notif_default_body">Hello from EasyNotification v3.0.4!</string>
+    <string name="core_notif_default_body_format">Hello from EasyNotification v%1$s!</string>
     <string name="core_notif_bigtext_title">Expandable Summary</string>
     <string name="core_notif_bigtext_default_body">Expandable BigText notification dispatched cleanly via EasyNotification.</string>
-    <string name="core_notif_bigtext_expanded_format">%1$s\n\nTap to reopen inpsAndroid 3.0.4.</string>
-    <string name="core_notif_subtext">v3.0.4</string>
+    <string name="core_notif_bigtext_expanded_format">%1$s\n\nTap to reopen inpsAndroid %2$s.</string>
     <string name="core_notif_bigtext_label">demo_alerts (BigText)</string>
     <string name="core_notif_denied">Blocked: POST_NOTIFICATIONS permission denied.</string>
+    <string name="core_notif_denied_permanent">Blocked permanently (\"Don\'t ask again\"). Use Open Settings to allow notifications.</string>
     <string name="core_notif_requesting">Requesting POST_NOTIFICATIONS permission…</string>
     <string name="core_notif_blocked">Blocked: notifications disabled or permission denied.</string>
     <string name="core_notif_dispatched_format">Dispatched notification id=%1$d on %2$s.</string>
@@ -94,11 +102,86 @@
     <!-- UI Tab -->
     <string name="badge_rounded_widgets">ROUNDED WIDGETS</string>
     <string name="ui_rounded_title">RoundedButton, EditText &amp; Layouts</string>
-    <string name="ui_rounded_desc">Shared RoundedViewHelper setup with app:inpsCornerRadius, app:inpsIsTranslucent, outline clipping on containers, and contrast-aware text color on RoundedButton.</string>
+    <string name="ui_rounded_desc">Shared RoundedViewHelper setup with app:inpsCornerRadius, app:inpsIsTranslucent, outline clipping on RoundedLinearLayout and RoundedConstraintLayout, and RoundedEditText.</string>
     <string name="ui_rounded_live_title">Live RoundedLinearLayout (inpsIsTranslucent=\"true\")</string>
+    <string name="ui_constraint_live_title">Live RoundedConstraintLayout + RoundedEditText</string>
+    <string name="ui_constraint_edit_hint">Type a preview note…</string>
+    <string name="btn_preview_edit_text">Preview</string>
+    <string name="ui_constraint_output_placeholder">Enter text above or tap Preview to inspect RoundedEditText inside RoundedConstraintLayout.</string>
+    <string name="ui_constraint_output_format">RoundedEditText text: \"%1$s\" (length=%2$d)</string>
+    <string name="ui_constraint_default_text">Hello ConstraintLayout</string>
+
+    <string name="badge_form_controls">PHASE 1 • FORM CONTROLS</string>
+    <string name="ui_form_controls_title">RoundedSwitch &amp; RoundedDropdown</string>
+    <string name="ui_form_controls_desc">Checkable RoundedSwitch pill toggle (160ms thumb &amp; color transition) paired with RoundedDropdown opening a searchable RoundedBottomSheet + SimpleList picker.</string>
+    <string name="ui_switch_live_label">Dark-aware pill toggle (16dp radius)</string>
+    <string name="cd_ui_switch_live">Toggle dark-aware pill switch</string>
+    <string name="ui_switch_search_label">Enable search inside dropdown</string>
+    <string name="cd_ui_switch_search">Enable search filter inside RoundedDropdown</string>
+    <string name="ui_dropdown_hint">Select a style preset…</string>
+    <string name="ui_dropdown_sheet_title">Choose Style Preset</string>
+    <string name="ui_dropdown_search_hint">Filter presets…</string>
+    <string name="ui_form_controls_output_placeholder">Toggle either RoundedSwitch or choose a preset in RoundedDropdown.</string>
+    <string name="ui_form_controls_output_format">Primary switch: %1$b | Search filter: %2$b\nDropdown: %3$s</string>
+    <string name="ui_dropdown_none">(none selected)</string>
+
+    <string name="badge_nav_feedback">PHASE 2 • NAVIGATION &amp; FEEDBACK</string>
+    <string name="ui_nav_feedback_title">RoundedSegmentedControl &amp; RoundedBanner</string>
+    <string name="ui_nav_feedback_desc">Sliding selection pill segmented control driving placement and action modes for non-blocking, swipe-dismissible RoundedBanner overlays.</string>
+    <string-array name="ui_segment_presets">
+        <item>Top Edge</item>
+        <item>Bottom Edge</item>
+        <item>With Action</item>
+    </string-array>
+    <string name="btn_show_banner_solid">Solid Banner</string>
+    <string name="btn_show_banner_translucent">Translucent Banner</string>
+    <string name="ui_nav_feedback_placeholder">Segment: Top Edge. Launch either RoundedBanner style above (swipe to dismiss).</string>
+    <string name="ui_nav_feedback_segment_format">Segment #%1$d (%2$s) active — ready to display %3$s banner.</string>
+    <string name="ui_nav_feedback_banner_shown_format">Displayed %1$s RoundedBanner (%2$s).</string>
+    <string name="ui_nav_feedback_banner_action_clicked">Banner action tapped! Dismissed cleanly.</string>
+    <string name="ui_nav_feedback_banner_dismissed">RoundedBanner dismissed.</string>
+    <string name="ui_banner_solid_label">Solid</string>
+    <string name="ui_banner_translucent_label">Translucent</string>
+    <string name="ui_banner_msg_format">%1$s RoundedBanner anchored at %2$s — swipe away to dismiss.</string>
+    <string name="ui_banner_action_undo">Undo</string>
+
+    <string name="badge_loading_state">PHASE 3 • LOADING &amp; ASYNC</string>
+    <string name="ui_loading_title">RoundedProgressBar &amp; ShimmerPlaceholder</string>
+    <string name="ui_loading_desc">Determinate (180ms smooth fill) and indeterminate rounded progress bar alongside a hardware-friendly LinearGradient skeleton shimmer card.</string>
+    <string name="btn_progress_step">+25% Progress</string>
+    <string name="btn_progress_indeterminate">Indeterminate</string>
+    <string name="btn_progress_determinate">Determinate</string>
+    <string name="btn_toggle_shimmer_pause">Pause Shimmer</string>
+    <string name="btn_toggle_shimmer_resume">Resume Shimmer</string>
+    <string name="ui_shimmer_caption">Skeleton card block (ShimmerPlaceholder)</string>
+    <string name="ui_loading_output_placeholder">Progress: 45/100 (determinate) | Shimmer: Active</string>
+    <string name="ui_loading_output_format">Progress: %1$d/%2$d (%3$s) | Shimmer: %4$s</string>
+    <string name="ui_loading_mode_indeterminate">indeterminate</string>
+    <string name="ui_loading_mode_determinate">determinate</string>
+    <string name="ui_shimmer_active">Active</string>
+    <string name="ui_shimmer_paused">Paused</string>
+
     <string name="badge_checkboxes_motion">CHECKBOXES &amp; MOTION</string>
     <string name="ui_checkbox_title">RoundedCheckBox &amp; Bounce Toggle</string>
     <string name="ui_checkbox_desc">Checkable component with CARD, PILL, and MINIMAL styles plus a toggleable overshoot bounce animation (app:inpsBounceAnimation).</string>
+
+    <string name="badge_composite_widgets">PHASE 4 • COMPOSITE WIDGETS</string>
+    <string name="ui_composite_title">ExpandableCard, SearchBar &amp; OtpInputView</string>
+    <string name="ui_composite_desc">Collapsible ExpandableCard, N-digit OtpInputView with paste and shake validation, and debounced RoundedSearchBar filtering a SimpleList.</string>
+    <string name="ui_expandable_card_title">ExpandableCard Details (tap to toggle)</string>
+    <string name="ui_expandable_card_body">ExpandableCard extends RoundedLinearLayout with a 180° rotating chevron, 180ms height transition, and SavedState preservation.</string>
+    <string name="ui_otp_section_label">OtpInputView (demo code: 123456)</string>
+    <string name="btn_otp_verify">Verify OTP</string>
+    <string name="btn_otp_mask">Mask: OFF</string>
+    <string name="btn_otp_mask_on">Mask: ON</string>
+    <string name="btn_otp_clear">Clear</string>
+    <string name="ui_search_bar_hint">Filter all 20 UI components…</string>
+    <string name="ui_composite_output_placeholder">Expand card, enter 123456 (or another code to see error shake), or search components.</string>
+    <string name="ui_composite_output_format">Card expanded: %1$b | OTP: \"%2$s\" (%3$s) | Matching UI classes: %4$d</string>
+    <string name="ui_otp_state_valid">Verified</string>
+    <string name="ui_otp_state_invalid">Invalid (shake)</string>
+    <string name="ui_otp_state_pending">Pending</string>
+
     <string name="ui_flippable_title">FlippableImageView &amp; Drawables</string>
     <string name="ui_flippable_desc">3D card flip with .withLayer(), state persistence, setFrontBitmap/setBackBitmap, and pixel-level Drawables.equalsBitmap().</string>
     <string name="ui_drawables_placeholder">Tap Flip Card or Compare Drawables.</string>
@@ -151,9 +234,9 @@
     <string name="edu_sound_playing_format">Playing %1$s (MIDI %2$d -&gt; %3$.2f Hz)</string>
 
     <!-- Migration Tab -->
-    <string name="badge_upgrading_304">UPGRADING TO 3.0.4</string>
-    <string name="migration_304_title">Migrating from 3.0.3 to 3.0.4</string>
-    <string name="migration_304_desc">Version 3.0.4 prefixes all &lt;declare-styleable&gt; definitions with Inps* to satisfy resourcePrefix \'inps_\', enables Spotless and JaCoCo unit test coverage, and resolves Android Lint / API 36+ deprecations. XML layout attributes (app:inps*) are unchanged.</string>
+    <string name="badge_upgrading_latest_format">UPGRADING TO %1$s</string>
+    <string name="migration_latest_title_format">Migrating from 3.0.3 to %1$s</string>
+    <string name="migration_latest_desc_format">Version %1$s prefixes all &lt;declare-styleable&gt; definitions with Inps* to satisfy resourcePrefix \'inps_\', enables Spotless and JaCoCo unit test coverage, and resolves Android Lint / API 36+ deprecations. XML layout attributes (app:inps*) are unchanged.</string>
     <string name="migration_304_code">R.styleable.RoundedButton           -&gt; R.styleable.InpsRoundedButton\nR.styleable.RoundedEditText         -&gt; R.styleable.InpsRoundedEditText\nR.styleable.RoundedConstraintLayout -&gt; R.styleable.InpsRoundedConstraintLayout\nR.styleable.RoundedLinearLayout     -&gt; R.styleable.InpsRoundedLinearLayout\nR.styleable.RoundedCheckBox         -&gt; R.styleable.InpsRoundedCheckBox\nR.styleable.SimpleList              -&gt; R.styleable.InpsSimpleList\nR.styleable.FlippableImageView      -&gt; R.styleable.InpsFlippableImageView</string>
 
     <string name="badge_upgrading_300">UPGRADING TO 3.0.0</string>
@@ -166,10 +249,9 @@
     <string name="migration_section_3_title">3. Prefixed XML Attributes &amp; Resources</string>
     <string name="migration_section_3_code">app:cornerRadius      -&gt; app:inpsCornerRadius\napp:isTranslucent     -&gt; app:inpsIsTranslucent\napp:reverseBackImage  -&gt; app:inpsReverseBackImage\napp:flipSpeed         -&gt; app:inpsFlipSpeed\n@color/black, @color/white -&gt; Removed\ndrawables &amp; layouts   -&gt; inps_* prefix</string>
 
-    <!-- MainActivity -->
-    <string name="dialog_btn_close">Close</string>
+    <!-- MainActivity & ViewModel -->
     <string name="dialog_btn_ok">OK</string>
     <string name="seed_note_1">Tap a row to inspect</string>
     <string name="seed_note_2">Long-press to delete</string>
-    <string name="seed_note_3">inpsAndroid 3.0.4 ready</string>
+    <string name="seed_note_3_format">inpsAndroid %1$s ready</string>
 </resources>

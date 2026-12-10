@@ -6,8 +6,10 @@ import static org.junit.Assert.assertTrue;
 
 import android.os.Looper;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.widget.ViewPager2;
 import com.google.android.material.tabs.TabLayout;
+import com.isaiahnoelpulidosalazar.inpsandroid.ui.FlippableImageView;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -21,7 +23,7 @@ import org.robolectric.annotation.Config;
 public class DemoAppTest {
 
   @Test
-  public void mainActivityCreatesTabsAndPagerAdapter() {
+  public void mainActivityCreatesTabsWithLazyPagerDrivenByDocsTab() {
     try (ActivityController<MainActivity> controller =
         Robolectric.buildActivity(MainActivity.class).setup()) {
       MainActivity activity = controller.get();
@@ -32,21 +34,34 @@ public class DemoAppTest {
 
       assertNotNull(tabs);
       assertNotNull(pager);
-      assertEquals(5, tabs.getTabCount());
+      assertEquals(ViewPager2.OFFSCREEN_PAGE_LIMIT_DEFAULT, pager.getOffscreenPageLimit());
+      assertEquals(DocsTab.values().length, tabs.getTabCount());
       assertNotNull(pager.getAdapter());
-      assertEquals(5, pager.getAdapter().getItemCount());
+      assertEquals(DocsTab.values().length, pager.getAdapter().getItemCount());
 
       DocsPagerAdapter adapter = (DocsPagerAdapter) pager.getAdapter();
-      assertTrue(adapter.createFragment(DocsPagerAdapter.TAB_OVERVIEW) instanceof OverviewFragment);
-      assertTrue(adapter.createFragment(DocsPagerAdapter.TAB_CORE) instanceof CoreFragment);
-      assertTrue(adapter.createFragment(DocsPagerAdapter.TAB_UI) instanceof UiFragment);
-      assertTrue(adapter.createFragment(DocsPagerAdapter.TAB_EDU) instanceof EduFragment);
-      Fragment migration = adapter.createFragment(DocsPagerAdapter.TAB_MIGRATION);
+      assertTrue(adapter.createFragment(DocsTab.OVERVIEW.ordinal()) instanceof OverviewFragment);
+      assertTrue(adapter.createFragment(DocsTab.CORE.ordinal()) instanceof CoreFragment);
+      assertTrue(adapter.createFragment(DocsTab.UI.ordinal()) instanceof UiFragment);
+      assertTrue(adapter.createFragment(DocsTab.EDU.ordinal()) instanceof EduFragment);
+      Fragment migration = adapter.createFragment(DocsTab.MIGRATION.ordinal());
       assertTrue(migration instanceof MigrationFragment);
 
-      activity.selectTab(DocsPagerAdapter.TAB_CORE);
+      activity.selectTab(DocsTab.MIGRATION);
       Shadows.shadowOf(Looper.getMainLooper()).idle();
-      assertEquals(DocsPagerAdapter.TAB_CORE, pager.getCurrentItem());
+      assertEquals(DocsTab.MIGRATION.ordinal(), pager.getCurrentItem());
+
+      RecyclerView migrationList = activity.findViewById(R.id.migration_recycler);
+      assertNotNull(migrationList);
+      assertNotNull(migrationList.getAdapter());
+      assertEquals(5, migrationList.getAdapter().getItemCount());
     }
+  }
+
+  @Test
+  public void flippableSpeedNextCyclesInOrder() {
+    assertEquals(FlippableImageView.Speed.NORMAL, FlippableImageView.Speed.SLOW.next());
+    assertEquals(FlippableImageView.Speed.FAST, FlippableImageView.Speed.NORMAL.next());
+    assertEquals(FlippableImageView.Speed.SLOW, FlippableImageView.Speed.FAST.next());
   }
 }

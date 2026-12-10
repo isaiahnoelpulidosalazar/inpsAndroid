@@ -13,44 +13,11 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Converters & Validation Card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_doc_card"
-            android:orientation="vertical"
-            android:padding="18dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_doc_badge"
-                android:paddingStart="10dp"
-                android:paddingTop="3dp"
-                android:paddingEnd="10dp"
-                android:paddingBottom="3dp"
-                android:text="@string/badge_converters_validation"
-                android:textColor="@color/doc_primary_ink"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="@string/core_converters_title"
-                android:textColor="@color/doc_ink"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:lineSpacingExtra="3dp"
-                android:text="@string/core_converters_desc"
-                android:textColor="@color/doc_ink_muted"
-                android:textSize="14sp" />
+        <com.aistudio.inpsandroid.demo.DocCardView
+            style="@style/Doc.Card"
+            app:docBadge="@string/badge_converters_validation"
+            app:docDescription="@string/core_converters_desc"
+            app:docTitle="@string/core_converters_title">
 
             <com.isaiahnoelpulidosalazar.inpsandroid.ui.RoundedEditText
                 android:id="@+id/core_input_text"
@@ -109,53 +76,16 @@
 
             <TextView
                 android:id="@+id/core_output_text"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                style="@style/Doc.Code"
                 android:layout_marginTop="12dp"
-                android:background="@drawable/bg_code_block"
-                android:fontFamily="monospace"
-                android:padding="12dp"
-                android:text="@string/core_output_placeholder"
-                android:textColor="@color/doc_ink"
-                android:textSize="12sp" />
-        </LinearLayout>
+                android:text="@string/core_output_placeholder" />
+        </com.aistudio.inpsandroid.demo.DocCardView>
 
-        <!-- EasySQL & MainThread Card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:background="@drawable/bg_doc_card"
-            android:orientation="vertical"
-            android:padding="18dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/core_easysql_title"
-                android:textColor="@color/doc_ink"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:lineSpacingExtra="3dp"
-                android:text="@string/core_easysql_desc"
-                android:textColor="@color/doc_ink_muted"
-                android:textSize="14sp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_code_block"
-                android:fontFamily="monospace"
-                android:padding="12dp"
-                android:text="@string/core_easysql_snippet"
-                android:textColor="@color/doc_ink"
-                android:textSize="12sp" />
+        <com.aistudio.inpsandroid.demo.DocCardView
+            style="@style/Doc.Card.Spaced"
+            app:docCode="@string/core_easysql_snippet"
+            app:docDescription="@string/core_easysql_desc"
+            app:docTitle="@string/core_easysql_title">
 
             <TextView
                 android:id="@+id/core_db_status"
@@ -166,108 +96,61 @@
                 android:textColor="@color/doc_accent"
                 android:textSize="13sp"
                 android:textStyle="bold" />
-        </LinearLayout>
+        </com.aistudio.inpsandroid.demo.DocCardView>
 
-        <!-- WebRequest & TimeLeft Card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:background="@drawable/bg_doc_card"
-            android:orientation="vertical"
-            android:padding="18dp">
+        <com.aistudio.inpsandroid.demo.DocCardView
+            style="@style/Doc.Card.Spaced"
+            app:docCode="@string/core_webrequest_snippet"
+            app:docDescription="@string/core_webrequest_desc"
+            app:docTitle="@string/core_webrequest_title">
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/core_webrequest_title"
-                android:textColor="@color/doc_ink"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:lineSpacingExtra="3dp"
-                android:text="@string/core_webrequest_desc"
-                android:textColor="@color/doc_ink_muted"
-                android:textSize="14sp" />
-
-            <TextView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:background="@drawable/bg_code_block"
-                android:fontFamily="monospace"
-                android:padding="12dp"
-                android:text="@string/core_webrequest_snippet"
-                android:textColor="@color/doc_ink"
-                android:textSize="12sp" />
+                android:orientation="horizontal">
 
-            <com.isaiahnoelpulidosalazar.inpsandroid.ui.RoundedButton
-                android:id="@+id/btn_time_left"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:minHeight="48dp"
-                android:padding="10dp"
-                android:text="@string/btn_time_left"
-                android:textAllCaps="false"
-                app:inpsCornerRadius="12dp" />
+                <com.isaiahnoelpulidosalazar.inpsandroid.ui.RoundedButton
+                    android:id="@+id/btn_web_get_example"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:minHeight="48dp"
+                    android:padding="10dp"
+                    android:text="@string/btn_web_get_example"
+                    android:textAllCaps="false"
+                    app:inpsCornerRadius="12dp" />
+
+                <com.isaiahnoelpulidosalazar.inpsandroid.ui.RoundedButton
+                    android:id="@+id/btn_time_left"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:minHeight="48dp"
+                    android:padding="10dp"
+                    android:text="@string/btn_time_left"
+                    android:textAllCaps="false"
+                    app:inpsCornerRadius="12dp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/core_web_output"
+                style="@style/Doc.Code"
+                android:text="@string/core_web_output_placeholder" />
 
             <TextView
                 android:id="@+id/core_time_output"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_code_block"
-                android:fontFamily="monospace"
-                android:padding="12dp"
-                android:text="@string/core_time_output_placeholder"
-                android:textColor="@color/doc_ink"
-                android:textSize="12sp" />
-        </LinearLayout>
+                style="@style/Doc.Code"
+                android:text="@string/core_time_output_placeholder" />
+        </com.aistudio.inpsandroid.demo.DocCardView>
 
-        <!-- EasyNotification Card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:background="@drawable/bg_doc_card"
-            android:orientation="vertical"
-            android:padding="18dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_doc_badge_teal"
-                android:paddingStart="10dp"
-                android:paddingTop="3dp"
-                android:paddingEnd="10dp"
-                android:paddingBottom="3dp"
-                android:text="@string/badge_notifications"
-                android:textColor="@color/doc_accent"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="@string/core_notifications_title"
-                android:textColor="@color/doc_ink"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:lineSpacingExtra="3dp"
-                android:text="@string/core_notifications_desc"
-                android:textColor="@color/doc_ink_muted"
-                android:textSize="14sp" />
+        <com.aistudio.inpsandroid.demo.DocCardView
+            style="@style/Doc.Card.Spaced"
+            app:docBadge="@string/badge_notifications"
+            app:docBadgeTeal="true"
+            app:docDescription="@string/core_notifications_desc"
+            app:docTitle="@string/core_notifications_title">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -311,18 +194,23 @@
                     app:inpsCornerRadius="12dp" />
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/core_notification_output"
+            <com.isaiahnoelpulidosalazar.inpsandroid.ui.RoundedButton
+                android:id="@+id/btn_open_notification_settings"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_code_block"
-                android:fontFamily="monospace"
-                android:padding="12dp"
-                android:text="@string/core_notification_ready"
-                android:textColor="@color/doc_ink"
-                android:textSize="12sp" />
-        </LinearLayout>
+                android:layout_marginTop="8dp"
+                android:minHeight="48dp"
+                android:padding="10dp"
+                android:text="@string/btn_open_notification_settings"
+                android:textAllCaps="false"
+                android:visibility="gone"
+                app:inpsCornerRadius="12dp" />
+
+            <TextView
+                android:id="@+id/core_notification_output"
+                style="@style/Doc.Code"
+                android:text="@string/core_notification_ready" />
+        </com.aistudio.inpsandroid.demo.DocCardView>
 
     </LinearLayout>
 </ScrollView>

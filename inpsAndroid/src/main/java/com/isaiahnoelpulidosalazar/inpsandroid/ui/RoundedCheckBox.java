@@ -1,5 +1,6 @@
 package com.isaiahnoelpulidosalazar.inpsandroid.ui;
 
+import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.ColorStateList;
@@ -21,7 +22,6 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
-import android.view.animation.OvershootInterpolator;
 import android.widget.Checkable;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -29,7 +29,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.appcompat.widget.AppCompatTextView;
-import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
 import com.isaiahnoelpulidosalazar.inpsandroid.R;
 import java.util.Objects;
@@ -75,7 +74,8 @@ public class RoundedCheckBox extends LinearLayout implements Checkable {
 
   private static final float DEFAULT_CORNER_RADIUS_DP = 12f;
   private static final float PILL_RADIUS_DP = 999f;
-  private static final long BOUNCE_DURATION_MS = 260L;
+  private static final long CHECK_ANIMATION_MS = 180L;
+  private static final long CONTAINER_ANIMATION_MS = 160L;
 
   private final CheckIndicatorView indicatorView;
   private final AppCompatTextView labelView;
@@ -382,10 +382,12 @@ public class RoundedCheckBox extends LinearLayout implements Checkable {
     setChecked(saved.checked, false);
   }
 
-  private void applyVisualState(boolean animateBounce) {
-    indicatorView.setChecked(checked);
+  private void applyVisualState(boolean animateToggle) {
+    boolean shouldAnimate =
+        animateToggle && isAttachedToWindow() && RoundedViewHelper.areAnimatorsEnabled();
+    indicatorView.setChecked(checked, shouldAnimate);
     updateContainerBackground();
-    if (animateBounce) {
+    if (shouldAnimate) {
       playBounce();
     }
   }
@@ -444,53 +446,43 @@ public class RoundedCheckBox extends LinearLayout implements Checkable {
 
   private void playBounce() {
     indicatorView.animate().cancel();
-    indicatorView.setScaleX(0.76f);
-    indicatorView.setScaleY(0.76f);
+    indicatorView.setScaleX(0.90f);
+    indicatorView.setScaleY(0.90f);
     indicatorView
         .animate()
         .scaleX(1f)
         .scaleY(1f)
-        .setDuration(BOUNCE_DURATION_MS)
-        .setInterpolator(new OvershootInterpolator(2.8f))
+        .setDuration(CHECK_ANIMATION_MS)
+        .setInterpolator(RoundedViewHelper.DECELERATE_INTERPOLATOR)
         .start();
 
     if (style != Style.MINIMAL) {
       animate().cancel();
-      setScaleX(0.97f);
-      setScaleY(0.97f);
+      setScaleX(0.985f);
+      setScaleY(0.985f);
       animate()
           .scaleX(1f)
           .scaleY(1f)
-          .setDuration(210L)
-          .setInterpolator(new OvershootInterpolator(1.6f))
+          .setDuration(CONTAINER_ANIMATION_MS)
+          .setInterpolator(RoundedViewHelper.GENTLE_INTERPOLATOR)
           .start();
     }
   }
 
   private void cancelBounce() {
-    indicatorView.animate().cancel();
-    indicatorView.setScaleX(1f);
-    indicatorView.setScaleY(1f);
-    animate().cancel();
-    setScaleX(1f);
-    setScaleY(1f);
+    indicatorView.cancelAnimation();
+    RoundedViewHelper.clearViewAnimation(indicatorView);
+    RoundedViewHelper.clearViewAnimation(this);
   }
 
   private static int resolveThemeColor(Context context, int attr, int fallback) {
-    TypedValue tv = new TypedValue();
-    if (context.getTheme().resolveAttribute(attr, tv, true)) {
-      if (tv.type >= TypedValue.TYPE_FIRST_COLOR_INT && tv.type <= TypedValue.TYPE_LAST_COLOR_INT) {
-        return tv.data;
-      }
-      if (tv.resourceId != 0) {
-        return ContextCompat.getColor(context, tv.resourceId);
-      }
-    }
-    return fallback;
+    return RoundedViewHelper.resolveThemeColor(context, attr, fallback);
   }
 
-  /** Custom-drawn rounded square checkbox indicator with contrast-safe checkmark stroke. */
+  /** Custom-drawn rounded square checkbox indicator with progressive checkmark animation. */
   private static final class CheckIndicatorView extends View {
+    private static final float FIRST_SEGMENT_FRACTION = 0.36f;
+
     private final Paint boxPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint strokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint checkPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -500,18 +492,24 @@ public class RoundedCheckBox extends LinearLayout implements Checkable {
     private final float strokeWidthPx;
     private final int primaryColor;
     private final int uncheckedOutlineColor;
+    private final int outlineBaseAlpha;
     private boolean isBoxChecked;
+    private float checkProgress;
+    private ValueAnimator progressAnimator;
 
     CheckIndicatorView(Context context, int primaryColor, int uncheckedOutlineColor) {
       super(context);
       this.primaryColor = primaryColor;
       this.uncheckedOutlineColor = uncheckedOutlineColor;
+      this.outlineBaseAlpha = Color.alpha(uncheckedOutlineColor);
       this.cornerRadiusPx = RoundedViewHelper.dp(context, 6f);
       this.strokeWidthPx = RoundedViewHelper.dp(context, 2f);
 
       boxPaint.setStyle(Paint.Style.FILL);
+      boxPaint.setColor(primaryColor);
       strokePaint.setStyle(Paint.Style.STROKE);
       strokePaint.setStrokeWidth(strokeWidthPx);
+      strokePaint.setColor(uncheckedOutlineColor);
 
       int checkmarkColor =
           ColorUtils.calculateLuminance(primaryColor) < 0.5 ? Color.WHITE : Color.BLACK;
@@ -522,11 +520,42 @@ public class RoundedCheckBox extends LinearLayout implements Checkable {
       checkPaint.setStrokeJoin(Paint.Join.ROUND);
     }
 
-    void setChecked(boolean checked) {
-      if (this.isBoxChecked != checked) {
-        this.isBoxChecked = checked;
-        invalidate();
+    void setChecked(boolean checked, boolean animate) {
+      boolean changed = this.isBoxChecked != checked;
+      this.isBoxChecked = checked;
+      float target = checked ? 1f : 0f;
+      if (!animate) {
+        if (progressAnimator != null) {
+          progressAnimator.cancel();
+        }
+        if (changed || checkProgress != target) {
+          checkProgress = target;
+          invalidate();
+        }
+        return;
       }
+      if (progressAnimator == null) {
+        progressAnimator = new ValueAnimator();
+        progressAnimator.setDuration(CHECK_ANIMATION_MS);
+        progressAnimator.setInterpolator(RoundedViewHelper.DECELERATE_INTERPOLATOR);
+        progressAnimator.addUpdateListener(
+            anim -> {
+              checkProgress = (Float) anim.getAnimatedValue();
+              invalidate();
+            });
+      } else {
+        progressAnimator.cancel();
+      }
+      progressAnimator.setFloatValues(checkProgress, target);
+      progressAnimator.start();
+    }
+
+    void cancelAnimation() {
+      if (progressAnimator != null) {
+        progressAnimator.cancel();
+      }
+      checkProgress = isBoxChecked ? 1f : 0f;
+      invalidate();
     }
 
     @Override
@@ -535,20 +564,43 @@ public class RoundedCheckBox extends LinearLayout implements Checkable {
       float halfStroke = strokeWidthPx / 2f;
       boxRect.set(halfStroke, halfStroke, getWidth() - halfStroke, getHeight() - halfStroke);
 
-      if (isBoxChecked) {
-        boxPaint.setColor(primaryColor);
+      if (checkProgress < 1f) {
+        int outlineAlpha = Math.round(outlineBaseAlpha * (1f - checkProgress));
+        if (outlineAlpha > 0) {
+          strokePaint.setColor(ColorUtils.setAlphaComponent(uncheckedOutlineColor, outlineAlpha));
+          canvas.drawRoundRect(boxRect, cornerRadiusPx, cornerRadiusPx, strokePaint);
+        }
+      }
+
+      if (checkProgress > 0.01f) {
+        int fillAlpha = Math.min(255, Math.round(255f * Math.min(1f, checkProgress * 1.15f)));
+        boxPaint.setAlpha(fillAlpha);
         canvas.drawRoundRect(boxRect, cornerRadiusPx, cornerRadiusPx, boxPaint);
 
-        float w = getWidth();
-        float h = getHeight();
-        checkPath.reset();
-        checkPath.moveTo(w * 0.26f, h * 0.52f);
-        checkPath.lineTo(w * 0.43f, h * 0.69f);
-        checkPath.lineTo(w * 0.74f, h * 0.33f);
-        canvas.drawPath(checkPath, checkPaint);
-      } else {
-        strokePaint.setColor(uncheckedOutlineColor);
-        canvas.drawRoundRect(boxRect, cornerRadiusPx, cornerRadiusPx, strokePaint);
+        float drawT = Math.max(0f, Math.min(1f, (checkProgress - 0.2f) / 0.8f));
+        if (drawT > 0f) {
+          float w = getWidth();
+          float h = getHeight();
+          float x0 = w * 0.26f;
+          float y0 = h * 0.52f;
+          float x1 = w * 0.43f;
+          float y1 = h * 0.69f;
+          float x2 = w * 0.74f;
+          float y2 = h * 0.33f;
+
+          checkPath.reset();
+          checkPath.moveTo(x0, y0);
+          if (drawT <= FIRST_SEGMENT_FRACTION) {
+            float seg = drawT / FIRST_SEGMENT_FRACTION;
+            checkPath.lineTo(x0 + (x1 - x0) * seg, y0 + (y1 - y0) * seg);
+          } else {
+            float seg = (drawT - FIRST_SEGMENT_FRACTION) / (1f - FIRST_SEGMENT_FRACTION);
+            checkPath.lineTo(x1, y1);
+            checkPath.lineTo(x1 + (x2 - x1) * seg, y1 + (y2 - y1) * seg);
+          }
+          checkPaint.setAlpha(fillAlpha);
+          canvas.drawPath(checkPath, checkPaint);
+        }
       }
     }
   }

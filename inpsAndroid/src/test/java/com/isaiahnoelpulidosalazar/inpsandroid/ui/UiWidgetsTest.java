@@ -6,7 +6,9 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
+import android.app.Dialog;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
@@ -16,15 +18,18 @@ import android.os.Parcelable;
 import android.view.ContextThemeWrapper;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.Window;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.WindowCompat;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.SimpleItemAnimator;
 import androidx.test.core.app.ApplicationProvider;
 import com.isaiahnoelpulidosalazar.inpsandroid.R;
 import java.time.Duration;
 import java.util.Arrays;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.Before;
@@ -34,6 +39,7 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowDialog;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35)
@@ -363,6 +369,34 @@ public class UiWidgetsTest {
   }
 
   @Test
+  public void testSimpleListXmlAttributesDoNotCollideIdsDuringHierarchyStateRestore()
+      throws Exception {
+    android.content.res.XmlResourceParser parser =
+        darkPrimaryContext.getResources().getLayout(R.layout.inps_simple_list_item);
+    try {
+      int eventType = parser.getEventType();
+      while (eventType != org.xmlpull.v1.XmlPullParser.START_TAG
+          && eventType != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {
+        eventType = parser.next();
+      }
+      android.util.AttributeSet attrs = android.util.Xml.asAttributeSet(parser);
+      SimpleList twoArg = new SimpleList(darkPrimaryContext, attrs);
+      assertEquals(R.id.inps_simple_list_item_text, twoArg.getId());
+      assertEquals(View.NO_ID, twoArg.getRecyclerView().getId());
+
+      android.util.SparseArray<Parcelable> state = new android.util.SparseArray<>();
+      twoArg.saveHierarchyState(state);
+      twoArg.restoreHierarchyState(state);
+
+      SimpleList threeArg = new SimpleList(darkPrimaryContext, attrs, 0);
+      assertEquals(R.id.inps_simple_list_item_text, threeArg.getId());
+      assertEquals(View.NO_ID, threeArg.getRecyclerView().getId());
+    } finally {
+      parser.close();
+    }
+  }
+
+  @Test
   public void testRoundedBottomSheetContentActionsDragHandleAndCancelable() {
     FrameLayout previousParent = new FrameLayout(darkPrimaryContext);
     TextView customContent = new TextView(darkPrimaryContext);
@@ -427,5 +461,194 @@ public class UiWidgetsTest {
     assertFalse(sheet.isShowing());
     Shadows.shadowOf(Looper.getMainLooper()).idle();
     assertTrue(dismissed.get());
+  }
+
+  @Test
+  public void testRoundedButtonPressScaleResetAndDetachCleanup() {
+    TestThemedActivity activity = Robolectric.buildActivity(TestThemedActivity.class).setup().get();
+    FrameLayout root = new FrameLayout(activity);
+    activity.setContentView(root);
+
+    RoundedButton button = new RoundedButton(activity);
+    button.setText("Press Me");
+    root.addView(button);
+    assertTrue(button.isAttachedToWindow());
+
+    button.setPressed(true);
+    Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(250));
+    assertEquals(0.97f, button.getScaleX(), 0.01f);
+    assertEquals(0.97f, button.getScaleY(), 0.01f);
+
+    button.setPressed(false);
+    Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(250));
+    assertEquals(1f, button.getScaleX(), 0.01f);
+    assertEquals(1f, button.getScaleY(), 0.01f);
+
+    // Disabling while pressed immediately restores resting scale
+    button.setPressed(true);
+    Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(200));
+    button.setEnabled(false);
+    assertEquals(1f, button.getScaleX(), 0.01f);
+    assertEquals(1f, button.getScaleY(), 0.01f);
+
+    // Detaching cancels active animation and restores resting scale
+    button.setEnabled(true);
+    button.setPressed(true);
+    Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(200));
+    root.removeView(button);
+    assertFalse(button.isAttachedToWindow());
+    assertEquals(1f, button.getScaleX(), 0.01f);
+    assertEquals(1f, button.getScaleY(), 0.01f);
+  }
+
+  @Test
+  public void testRoundedEditTextAndContainersFocusPressAndDetachCleanup() {
+    TestThemedActivity activity = Robolectric.buildActivity(TestThemedActivity.class).setup().get();
+    FrameLayout root = new FrameLayout(activity);
+    activity.setContentView(root);
+
+    RoundedEditText editText = new RoundedEditText(activity);
+    RoundedLinearLayout linearLayout = new RoundedLinearLayout(activity);
+    linearLayout.setClickable(true);
+    linearLayout.setFocusable(true);
+    RoundedConstraintLayout constraintLayout = new RoundedConstraintLayout(activity);
+    constraintLayout.setClickable(true);
+    constraintLayout.setFocusable(true);
+
+    root.addView(editText);
+    root.addView(linearLayout);
+    root.addView(constraintLayout);
+
+    editText.requestFocus();
+    Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(250));
+    editText.clearFocus();
+    Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(250));
+
+    linearLayout.setPressed(true);
+    constraintLayout.setPressed(true);
+    Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(250));
+    assertEquals(0.985f, linearLayout.getScaleX(), 0.01f);
+    assertEquals(0.985f, constraintLayout.getScaleX(), 0.01f);
+
+    linearLayout.setPressed(false);
+    constraintLayout.setPressed(false);
+    Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(250));
+    assertEquals(1f, linearLayout.getScaleX(), 0.01f);
+    assertEquals(1f, constraintLayout.getScaleX(), 0.01f);
+
+    linearLayout.requestFocus();
+    constraintLayout.requestFocus();
+    Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(250));
+
+    root.removeAllViews();
+    assertEquals(1f, linearLayout.getScaleX(), 0.01f);
+    assertEquals(1f, constraintLayout.getScaleX(), 0.01f);
+  }
+
+  @Test
+  public void testRoundedCheckBoxAttachedToggleDrawAndDetachCleanup() {
+    TestThemedActivity activity = Robolectric.buildActivity(TestThemedActivity.class).setup().get();
+    FrameLayout root = new FrameLayout(activity);
+    activity.setContentView(root);
+
+    RoundedCheckBox checkBox = new RoundedCheckBox(activity);
+    checkBox.setText("Animate check");
+    root.addView(checkBox);
+    root.measure(
+        View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY),
+        View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.AT_MOST));
+    root.layout(0, 0, 400, 120);
+
+    Bitmap bitmap = Bitmap.createBitmap(400, 120, Bitmap.Config.ARGB_8888);
+    Canvas canvas = new Canvas(bitmap);
+
+    checkBox.performClick();
+    assertTrue(checkBox.isChecked());
+
+    // Advance mid-animation to exercise progressive check path drawing, then complete
+    Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(80));
+    checkBox.draw(canvas);
+    Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(200));
+    checkBox.draw(canvas);
+
+    assertEquals(1f, checkBox.getScaleX(), 0.01f);
+    assertEquals(1f, checkBox.getScaleY(), 0.01f);
+
+    // Trigger another toggle and detach mid-flight to verify clean cancellation
+    checkBox.performClick();
+    assertFalse(checkBox.isChecked());
+    root.removeView(checkBox);
+    Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(250));
+    assertEquals(1f, checkBox.getScaleX(), 0.01f);
+    assertEquals(1f, checkBox.getScaleY(), 0.01f);
+
+    bitmap.recycle();
+  }
+
+  @Test
+  public void testRoundedAlertDialogWindowAnimationsAndDismissCleanup() {
+    TestThemedActivity activity = Robolectric.buildActivity(TestThemedActivity.class).setup().get();
+    RoundedAlertDialog dialog =
+        new RoundedAlertDialog(activity)
+            .setTitle("Animated Dialog")
+            .setupLeftButton("Cancel")
+            .setupRightButton("OK");
+
+    dialog.show();
+    assertTrue(dialog.isShowing());
+
+    Dialog latest = ShadowDialog.getLatestDialog();
+    assertNotNull(latest);
+    Window window = latest.getWindow();
+    assertNotNull(window);
+    assertEquals(R.style.inps_dialog_window_animation, window.getAttributes().windowAnimations);
+
+    dialog.dismiss();
+    assertFalse(dialog.isShowing());
+  }
+
+  @Test
+  public void testSimpleListAnimatorConfigurationAndDetachCleanup() {
+    TestThemedActivity activity = Robolectric.buildActivity(TestThemedActivity.class).setup().get();
+    FrameLayout root = new FrameLayout(activity);
+    activity.setContentView(root);
+
+    SimpleList list = new SimpleList(activity);
+    list.setItems(Arrays.asList("Alpha", "Beta", "Gamma"));
+    root.addView(list);
+    Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(250));
+
+    RecyclerView rv = list.getRecyclerView();
+    assertTrue(rv.getItemAnimator() instanceof SimpleItemAnimator);
+    SimpleItemAnimator animator = (SimpleItemAnimator) rv.getItemAnimator();
+    assertEquals(180L, animator.getAddDuration());
+    assertEquals(160L, animator.getRemoveDuration());
+    assertEquals(200L, animator.getMoveDuration());
+    assertEquals(180L, animator.getChangeDuration());
+    assertFalse(animator.getSupportsChangeAnimations());
+
+    list.measure(
+        View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY),
+        View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY));
+    list.layout(0, 0, 400, 400);
+
+    View child = rv.getChildAt(0);
+    assertNotNull(child);
+    RecyclerView.ViewHolder holder = rv.getChildViewHolder(child);
+    child.setScaleX(0.95f);
+    child.setScaleY(0.95f);
+    child.setAlpha(0.5f);
+    @SuppressWarnings("unchecked")
+    RecyclerView.Adapter<RecyclerView.ViewHolder> adapter =
+        (RecyclerView.Adapter<RecyclerView.ViewHolder>) Objects.requireNonNull(rv.getAdapter());
+    adapter.onViewRecycled(holder);
+    assertEquals(1f, child.getScaleX(), 0.01f);
+    assertEquals(1f, child.getScaleY(), 0.01f);
+    assertEquals(1f, child.getAlpha(), 0.01f);
+
+    list.addItem("Delta");
+    Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(250));
+    root.removeView(list);
+    assertFalse(list.isAttachedToWindow());
   }
 }
