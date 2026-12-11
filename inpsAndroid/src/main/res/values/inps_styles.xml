@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <style name="inps_dialog_window_animation">
-        <item name="android:windowEnterAnimation">@anim/inps_dialog_enter</item>
-        <item name="android:windowExitAnimation">@anim/inps_dialog_exit</item>
-    </style>
-</resources>
