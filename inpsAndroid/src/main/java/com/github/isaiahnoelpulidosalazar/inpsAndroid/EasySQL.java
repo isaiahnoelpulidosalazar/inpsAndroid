@@ -1,4 +1,4 @@
-package com.isaiahnoelpulidosalazar.inpsandroid;
+package com.github.isaiahnoelpulidosalazar.inpsAndroid;
 
 import android.content.Context;
 import android.widget.Toast;

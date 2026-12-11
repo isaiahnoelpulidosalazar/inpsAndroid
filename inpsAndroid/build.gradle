@@ -1,10 +1,10 @@
 plugins {
-    id 'com.android.library'
-    id 'maven-publish'
+    id "com.android.library"
+    id "maven-publish"
 }
 
 android {
-    namespace 'com.isaiahnoelpulidosalazar.inpsandroid'
+    namespace "com.github.isaiahnoelpulidosalazar.inpsAndroid"
     compileSdk 37
 
     defaultConfig {
@@ -41,36 +41,37 @@ afterEvaluate {
         publications {
             release(MavenPublication) {
                 from components.release
-                groupId = 'com.isaiahnoelpulidosalazar'
-                artifactId = 'inpsAndroid'
-                version = '4.0.1'
+                groupId = "com.github.isaiahnoelpulidosalazar"
+                artifactId = "inpsAndroid"
+                version = "4.0.2"
                 // changes:
-                // - restart EasySQL from scratch
+                // - rewrite namespaces
+                // - remove docs
 
                 pom {
-                    name = 'inpsAndroid'
-                    description = 'Lightweight Android utility library.'
-                    url = 'https://github.com/isaiahnoelpulidosalazar/inpsAndroid'
+                    name = "inpsAndroid"
+                    description = "Lightweight Android utility library."
+                    url = "https://github.com/isaiahnoelpulidosalazar/inpsAndroid"
 
                     licenses {
                         license {
-                            name = 'MIT License'
-                            url = 'https://github.com/isaiahnoelpulidosalazar/inpsAndroid/blob/main/LICENSE'
+                            name = "MIT License"
+                            url = "https://github.com/isaiahnoelpulidosalazar/inpsAndroid/blob/main/LICENSE"
                         }
                     }
 
                     developers {
                         developer {
-                            id = 'isaiahnoelpulidosalazar'
-                            name = 'Isaiah Noel Pulido Salazar'
-                            email = 'isaiahnoelpulidosalazar@gmail.com'
+                            id = "isaiahnoelpulidosalazar"
+                            name = "Isaiah Noel Pulido Salazar"
+                            email = "isaiahnoelpulidosalazar@gmail.com"
                         }
                     }
 
                     scm {
-                        connection = 'scm:git:git://github.com/isaiahnoelpulidosalazar/inpsAndroid.git'
-                        developerConnection = 'scm:git:ssh://github.com/isaiahnoelpulidosalazar/inpsAndroid.git'
-                        url = 'https://github.com/isaiahnoelpulidosalazar/inpsAndroid'
+                        connection = "scm:git:git://github.com/isaiahnoelpulidosalazar/inpsAndroid.git"
+                        developerConnection = "scm:git:ssh://github.com/isaiahnoelpulidosalazar/inpsAndroid.git"
+                        url = "https://github.com/isaiahnoelpulidosalazar/inpsAndroid"
                     }
                 }
             }
