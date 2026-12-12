@@ -5,7 +5,10 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public final class EasySQL {
@@ -35,8 +38,7 @@ public final class EasySQL {
     public boolean doesTableExist(String tableName){
         try {
             SQLiteDatabase db = database();
-            String query = "SELECT 1 FROM";
-            query += ConstantStrings.space + tableName;
+            String query = "SELECT 1 FROM " + tableName;
             Cursor cursor = db.rawQuery(query, null);
             cursor.close();
             db.close();
@@ -50,35 +52,90 @@ public final class EasySQL {
     public String createTable(Table table){
         try {
             SQLiteDatabase db = database();
-            String query = "CREATE TABLE IF NOT EXISTS";
-            query += ConstantStrings.space + table.getName();
-            query += ConstantStrings.space + table.getColumnsFormattedForQuery();
-
+            String query = "CREATE TABLE IF NOT EXISTS " + table.getName() + " " + table.getColumnsFormattedForQuery();
             if (!doesTableExist(table.getName())){
                 db.execSQL(query);
             }
             db.close();
-            return "Table" + ConstantStrings.space + table.getName() + ConstantStrings.space + "created successfully.";
+            return "Table " + table.getName() + " created successfully.";
         } catch (Exception exception){
-            return "Failed to create table with name:" + ConstantStrings.space + table.getName();
+            return "Failed to create table with name: " + table.getName();
         }
     }
 
     public String insertToTable(InsertBuilder insertBuilder){
         try {
             SQLiteDatabase db = database();
-            String query = "INSERT INTO";
-            query += ConstantStrings.space + insertBuilder.getTableName();
-            query += ConstantStrings.space + insertBuilder.getValuesFormattedForQuery();
-
+            String query = "INSERT INTO " + insertBuilder.getTableName() + " " + insertBuilder.getValuesFormattedForQuery();
             if (doesTableExist(insertBuilder.getTableName())){
                 db.execSQL(query);
             }
             db.close();
-            return "Values inserted to table with name:" + ConstantStrings.space + insertBuilder.getTableName();
+            return "Values inserted to table with name: " + insertBuilder.getTableName();
         } catch (Exception exception){
-            return "Failed to insert values to table with name:" + ConstantStrings.space + insertBuilder.getTableName();
+            return "Failed to insert values to table with name: " + insertBuilder.getTableName();
         }
+    }
+
+    public String deleteTable(String tableName){
+        try {
+            SQLiteDatabase db = database();
+            String query = "DROP TABLE " + tableName;
+            if (doesTableExist(tableName)){
+                db.execSQL(query);
+            }
+            db.close();
+            return "Table " + tableName + " deleted successfully.";
+        } catch (Exception exception){
+            return "Failed to delete table with name: " + tableName;
+        }
+    }
+
+    public String clearTable(String tableName){
+        try {
+            SQLiteDatabase db = database();
+            String query = "DELETE FROM " + tableName;
+            if (doesTableExist(tableName)){
+                db.execSQL(query);
+            }
+            db.close();
+            return "Table " + tableName + " deleted successfully.";
+        } catch (Exception exception){
+            return "Failed to delete table with name: " + tableName;
+        }
+    }
+
+    public List<Map<String, String>> getRawTableValues(String tableName){
+        List<Map<String, String>> tableRows = new ArrayList<>();
+        try {
+            SQLiteDatabase db = database();
+            String query = "SELECT * FROM " + tableName;
+            Cursor cursor = db.rawQuery(query, null);
+            String[] columns = cursor.getColumnNames();
+            while (cursor.moveToNext()){
+                Map<String, String> columnRowPair = new LinkedHashMap<>();
+                for (int a = 0; a < columns.length; a++){
+                    int columnType = cursor.getType(a);
+                    if (columnType == Cursor.FIELD_TYPE_NULL){
+                        columnRowPair.put(columns[a], null);
+                    } else if (columnType == Cursor.FIELD_TYPE_BLOB){
+                        StringBuilder blobToString = new StringBuilder();
+                        for (byte b : cursor.getBlob(a)){
+                            blobToString.append(String.format("%02X", b));
+                        }
+                        columnRowPair.put(columns[a], blobToString.toString());
+                    } else {
+                        columnRowPair.put(columns[a], cursor.getString(a));
+                    }
+                }
+                tableRows.add(columnRowPair);
+            }
+            cursor.close();
+            db.close();
+        } catch (Exception exception){
+            System.out.println("Failed to read table with name: " + tableName);
+        }
+        return tableRows;
     }
 
     public static final class Table {
@@ -110,20 +167,12 @@ public final class EasySQL {
         public String getColumnsFormattedForQuery(){
             String query = "(";
             for (String key : columnTypePair.keySet()){
-                query += key +
-                        ConstantStrings.space +
-                        columnTypePair.get(key) +
-                        ConstantStrings.comma +
-                        ConstantStrings.space;
+                query += key + " " + columnTypePair.get(key) + ", ";
             }
             query = query.substring(0, query.length() - 2);
             query += ")";
             return query;
         }
-    }
-
-    public static final class SelectBuilder {
-        private Table table;
     }
 
     public static final class InsertBuilder {
@@ -142,14 +191,10 @@ public final class EasySQL {
             return table.getName();
         }
 
-        public Map<String, String> getRawValues(){
-            return columnValuePair;
-        }
-
         public String getValuesFormattedForQuery(){
             String query = "(";
             for (String key : columnValuePair.keySet()){
-                query += key + ConstantStrings.comma + ConstantStrings.space;
+                query += key + ", ";
             }
             query = query.substring(0, query.length() - 2);
             query += ") VALUES (";
@@ -161,14 +206,11 @@ public final class EasySQL {
                 } else if (table.getRawColumns().get(key).equals(Table.REAL)){
                     query += columnValuePair.get(key);
                 } else if (table.getRawColumns().get(key).equals(Table.TEXT)){
-                    query += ConstantStrings.singleQuote + columnValuePair.get(key) + ConstantStrings.singleQuote;
+                    query += "'" + columnValuePair.get(key) + "'";
                 } else if (table.getRawColumns().get(key).equals(Table.BLOB)){
-                    query += ConstantStrings.blobPrefix +
-                            ConstantStrings.singleQuote +
-                            columnValuePair.get(key) +
-                            ConstantStrings.singleQuote;
+                    query += "X'" + columnValuePair.get(key) + "'";
                 }
-                query += ConstantStrings.comma + ConstantStrings.space;
+                query += ", ";
             }
             query = query.substring(0, query.length() - 2);
             query += ")";

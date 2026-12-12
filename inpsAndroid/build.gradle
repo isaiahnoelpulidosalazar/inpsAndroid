@@ -43,10 +43,9 @@ afterEvaluate {
                 from components.release
                 groupId = "com.github.isaiahnoelpulidosalazar"
                 artifactId = "inpsAndroid"
-                version = "4.0.2"
+                version = "4.0.3"
                 // changes:
-                // - rewrite namespaces
-                // - remove docs
+                // - add basic crud to EasySQL
 
                 pom {
                     name = "inpsAndroid"
