@@ -1,13 +1,13 @@
 package com.github.isaiahnoelpulidosalazar.inpsAndroid;
 
 import android.content.Context;
+import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
-import android.widget.Toast;
 
 public final class EasySQL {
-    Context context;
-    String databaseName;
+    private Context context;
+    private String databaseName;
 
     SQLiteDatabase database(){
         try {
@@ -19,7 +19,7 @@ public final class EasySQL {
             };
             return openHelper.getReadableDatabase();
         } catch (Exception exception){
-            Toast.makeText(context, "Failed to create database.", Toast.LENGTH_LONG).show();
+            System.out.println("Failed to create database.");
         }
         return null;
     }
@@ -29,11 +29,35 @@ public final class EasySQL {
         this.databaseName = databaseName;
     }
 
-    public void createTable(EasySQLTable table){
+    public boolean doesTableExist(String tableName){
         try {
             SQLiteDatabase db = database();
+            String query = "SELECT 1 FROM";
+            query += ConstantStrings.space + tableName;
+            Cursor cursor = db.rawQuery(query, null);
+            cursor.close();
+            db.close();
+            return true;
         } catch (Exception exception){
-            Toast.makeText(context, "Failed to create table.", Toast.LENGTH_LONG).show();
+            System.out.println("Failed to check if table exists.");
+        }
+        return false;
+    }
+
+    public String createTable(EasySQLTable table){
+        try {
+            SQLiteDatabase db = database();
+            String query = "CREATE TABLE IF NOT EXISTS";
+            query += ConstantStrings.space + table.getName();
+            query += ConstantStrings.space + table.getColumnsFormattedForQuery();
+
+            if (!doesTableExist(table.getName())){
+                db.execSQL(query);
+            }
+            db.close();
+            return "Table" + ConstantStrings.space + table.getName() + ConstantStrings.space + "created succesfully.";
+        } catch (Exception exception){
+            return "Failed to create table with name:" + ConstantStrings.space + table.getName();
         }
     }
 }
