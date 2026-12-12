@@ -2,4 +2,5 @@
 
 # inpsAndroid
 
-This library eliminates boilerplate across Android projects by providing core functions required by an application.
+This library eliminates boilerplate across Android projects by providing core functions that can make development faster.
+
