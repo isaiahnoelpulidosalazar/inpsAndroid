@@ -4,3 +4,8 @@
 
 This library eliminates boilerplate across Android projects by providing core functions that can make development faster.
 
+## EasySQL
+
+```java
+EasySQL db = new EasySQL(this, "sample_db");
+```
