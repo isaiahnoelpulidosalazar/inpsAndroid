@@ -9,3 +9,7 @@ This library eliminates boilerplate across Android projects by providing core fu
 ```java
 EasySQL db = new EasySQL(this, "sample_db");
 ```
+
+```java
+EasySQL.Table sampleTable = new EasySQL.Table("");
+```
